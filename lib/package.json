@@ -1,7 +1,7 @@
 {
   "name": "resume-viewer",
   "author": "Richard Adleta <radleta@gmail.com> (https://www.richardadleta.com)",
-  "description": "A personal resume viewer and showcase of Richard Adleta's software engineering capabilities using React, Tailwind CSS, and modern frontend technologies.",
+  "description": "React viewer for JSON Resume with an interactive career timeline, skill connections, print layouts and lossless export.",
   "license": "MIT",
   "private": false,
   "homepage": "https://www.richardadleta.com/resume",
@@ -13,7 +13,6 @@
     "resume",
     "portfolio",
     "react",
-    "tailwindcss",
     "d3",
     "developer-portfolio",
     "software-architect",
@@ -24,17 +23,19 @@
   "files": [
     "dist/"
   ],
-  "main": "./dist/resume-viewer.umd.js",
+  "main": "./dist/resume-viewer.umd.cjs",
   "module": "./dist/resume-viewer.js",
   "exports": {
     ".": {
+      "types": "./dist/resume-viewer.d.ts",
       "import": "./dist/resume-viewer.js",
-      "require": "./dist/resume-viewer.umd.js"
-    }
+      "require": "./dist/resume-viewer.umd.cjs"
+    },
+    "./style.css": "./dist/resume-viewer.css"
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && rollup --config rollup.config.mjs",
     "test": "vitest",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -42,12 +43,8 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.2.5",
-    "@heroicons/react": "^2.2.0",
-    "@types/d3": "^7.4.3",
     "d3": "^7.9.0",
-    "recharts": "^2.15.3",
-    "zod": "^3.24.3"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -55,7 +52,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
-    "@tailwindcss/vite": "^4.1.4",
+    "@types/d3": "^7.4.3",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react-swc": "^3.8.0",
@@ -65,12 +62,15 @@
     "globals": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwindcss": "^4.1.4",
+    "rollup": "^4.71.1",
+    "rollup-plugin-dts": "^6.5.1",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.26.1",
     "vite": "^6.3.1",
-    "vite-plugin-checker": "latest",
-    "vite-plugin-dts": "^4.5.3",
-    "vitest": "^3.1.2"
-  }
+    "vitest": "^5.1.2"
+  },
+  "types": "./dist/resume-viewer.d.ts",
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

@@ -1,79 +1,47 @@
-# Resume Viewer Library
+# Resume Viewer library
 
-## Purpose
+The library exports a React component, a presentation schema and the existing [JSON Resume schemas](src/schema/README.md), analyzers and fluent collections. The [application](../app) is a working consumer.
 
-This directory contains the shared library for the Resume Viewer project. It houses reusable components, utility functions, and the core schema definitions used by the main application. The primary goal of this library is to encapsulate common functionalities and data structures, promoting modularity and code reusability across the project.
+```tsx
+import { ResumeViewer, type ViewerProfile } from 'resume-viewer';
+import 'resume-viewer/style.css';
 
-## Key Features and Components
+const profile: ViewerProfile = {
+  displayName: 'Maya Ellis',
+  prioritySkills: ['Exhibit design'],
+};
 
-The library includes several key pieces of functionality:
-
--   **Schema System**: A comprehensive, Zod-based schema system for defining and extending the [JSON Resume schema](https://jsonresume.org/schema/). This allows for strong typing and validation of resume data.
-    -   Base schemas adhere to the JSON Resume v1.0.0 specification.
-    -   Extended schemas provide custom fields and structures tailored for the Resume Viewer application.
--   **Utility Functions**: A collection of helper functions and classes for common tasks, such as color manipulation, fluent iterable data structures, Gravatar integration, identity management, and JSON serialization/deserialization.
--   **React Components and Hooks**: Reusable UI components (like for Gravatar display) and custom React hooks for managing and accessing resume data within applications.
--   **Core Entry Point**: `index.ts` serves as the main export point for the library's public API.
-
-## Schema Documentation
-
-For a detailed explanation of the resume schema, including base and extended definitions, please refer to the [Schema Documentation](./src/schema/README.md).
-
-## Development
-
-The library is built and managed alongside the main `app` and `resume-viewer` project. It can also be developed and tested independently.
-
-### Prerequisites
-
--   Node.js (LTS version recommended)
--   npm (comes with Node.js)
-
-### Installation and Building
-
-Dependencies for the library are installed as part of the main project's setup using the root `build.sh` script. If you are working solely within the `lib` directory, you can also install its dependencies and build it directly:
-
-```bash
-# From the lib/ directory
-npm install
-npm run build
+export function ResumePage() {
+  return <ResumeViewer jsonResumeUrl="/data/resume.json" profile={profile} />;
+}
 ```
 
-### Local Development
+Omit `profile` for a neutral Reader. Omit `jsonResumeUrl` to offer file, paste and HTTPS inputs. Optional `example` and `publisher` props configure the welcome page. `onReady` and `onError` let a host manage a fallback.
 
-The library includes its own Vite development server, allowing for standalone testing and development of its components. This is particularly useful for building and verifying the library as an encapsulated web component.
+## Integration
 
-To start the library's development server:
+The Viewer uses the URL fragment, document title, print events and keyboard shortcuts for one active viewer per page. Its stylesheet is scoped under `.rv` and uses container queries. Set `--resume-viewer-height` on the parent to override the default viewport height. The host may provide Inter and Newsreader. System font fallbacks are included.
 
-```bash
-# From the lib/ directory
-npm run dev
-```
-This will typically make the library available for testing in a browser (e.g., at `http://localhost:5173`).
+| Link for a supplied resume | Destination |
+| --- | --- |
+| `#reader` | Introduction and experience |
+| `#timeline?range=recent` | Last ten years in the data |
+| `#connections` | Topics and skill evidence |
+| `#projects?sort=source` | Projects in source order |
+| `#source?part=projects&entry=0` | First project as formatted JSON |
 
-### Packaging as a Web Component
+`#text`, `#visualizer`, `#infographic` and `#json` map to their corresponding views. The standalone app prefixes its examples and imports with `#example/`, `#sample/` or `#local/`. Use the built-in link action to get a public selection URL.
 
-This library is designed to be a self-contained web component. After building (using `npm run build` in the `lib` directory), it can be packaged (e.g., for publication to npm) and then installed as a dependency in other projects. This allows for easy integration of its UI components and functionalities.
+## Source and display model
 
-## Project Structure
+- [DocumentModel](src/viewer/DocumentModel.ts) bounds input and keeps the original UTF-8 text beside the raw object and validated display fields. Formatted sections are for inspection. The original download preserves formatting, unknown keys and any byte order mark.
+- [CalendarModel](src/viewer/CalendarModel.ts) reads year, month and day without shifting through a local time zone. [ResumeModel](src/viewer/ResumeModel.ts) assigns deterministic view keys, keeps overlapping jobs separate and indexes exact skill names.
+- [ProfileModel](src/viewer/ProfileModel.ts) defines the host-controlled options. Use `ViewerProfileSchema.parse` to validate external settings. Host artwork and editorial examples stay outside imported documents. Curated topics reference keys from public detail links.
+- [TimelineModel](src/viewer/timeline/TimelineModel.ts) places roles and project starts using D3 scales. React owns selection, filters and keyboard access. The full timeline, Connections and source inspector load on demand.
+- `ResumeSchema` and `ResumeAnalyzer` remain available for applications that want typed dates, internal IDs or statistics. The original file is kept separate from those transformations.
 
-```text
-lib/
-├── data/               # Contains raw data, like JSON Resume samples
-│   └── jsonresume/
-├── src/                # Source code for the library
-│   ├── schema/         # Zod schema definitions for JSON Resume
-│   │   └── README.md   # Detailed schema documentation
-│   ├── index.ts        # Main export for the library
-│   └── main.tsx        # Entry point for the Vite development server (testing/building the component)
-├── eslint.config.js    # ESLint configuration
-├── index.html          # Likely for testing or isolated component viewing
-├── package.json        # NPM package manifest for the library
-├── README.md           # This file
-├── STANDARDS.md        # Coding standards for the library
-├── tsconfig.app.json   # TypeScript configuration for applications using the lib
-├── tsconfig.json       # Base TypeScript configuration
-├── tsconfig.node.json  # TypeScript configuration for Node.js environments
-└── vite.config.ts      # Vite configuration for the library
-```
+## Checks
 
-This library is integral to the Resume Viewer application, providing foundational elements and shared logic.
+Run `npm ci`, `npm run lint`, `npm test -- --run` and `npm run build` here. The [repository build](../build.sh) also installs the application and verifies the packed package from a separate consumer. A clean build emits ES modules, CommonJS, CSS, declarations and source maps in `dist/`.
+
+See the [repository license](../LICENSE) before distribution.

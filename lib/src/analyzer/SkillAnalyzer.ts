@@ -1,4 +1,4 @@
-import { Resume, ResumeSkill } from "@schema/ResumeSchema";
+import { Resume, ResumeSkill } from "../schema/ResumeSchema";
 import { differenceInMonths } from "../Time";
 import { generateRandomId } from "../Identity";
 import { FluentSet } from "../FluentSet";
@@ -215,14 +215,14 @@ export class SkillTree extends FluentMap<string, Skill> {
   // This is used to traverse the tree and find all the skills and their children
   depthFirst = (): FluentIterable<Skill> => {
     return new FluentIterable(() => {
-      // Reference to the SkillTree instance
-      const self = this;
+      const { topLevel } = this;
+      const lookup = (name: string) => this.get(name);
 
       // Create a recursive generator function to yield the skills
       function* recursiveGenerator(skill: Skill): Generator<Skill> {
         // First yield the children of the skill
         for (const child of skill.children) {
-          const childNode = self.get(child);
+          const childNode = lookup(child);
           if (childNode) {
             yield* recursiveGenerator(childNode); // Recursively yield the child node
           }
@@ -234,7 +234,7 @@ export class SkillTree extends FluentMap<string, Skill> {
 
       // Create a generator function to yield the top level skills
       function* generator(): Generator<Skill> {
-        for (const skill of self.topLevel.values()) {
+        for (const skill of topLevel.values()) {
           yield* recursiveGenerator(skill); // Start from the top level skills
         }
       }
@@ -373,7 +373,7 @@ export class SkillOccurrenceIndex extends FluentMap<
   };
 
   all = (): FluentIterable<SkillOccurrence> => {
-    return this.fluent().flatMap(([_, occ]) => occ.fluent()); // Flatten the occurrences from all skills
+    return this.fluent().flatMap(([, occ]) => occ.fluent()); // Flatten the occurrences from all skills
   };
 
   static from = (
@@ -411,18 +411,18 @@ export class SkillStatsIndex extends FluentMap<string, SkillStats> {
   }
 
   all = (): FluentIterable<SkillStats> => {
-    const self = this; // Reference to the SkillStatsIndex instance
+    const { root } = this;
     function* generator(): Generator<SkillStats> {
-      yield* SkillStatsIndex.depthFirst(self.root); // Yield the skill stats from the root
+      yield* SkillStatsIndex.depthFirst(root); // Yield the skill stats from the root
     }
     return new FluentIterable(generator); // Return the generator function
   };
 
   occurrences = (): FluentIterable<SkillOccurrence> => {
     // use generator to yield the occurrences of the root skill stats
-    const self = this; // Reference to the SkillStatsIndex instance
+    const { root } = this;
     function* generator(): Generator<SkillOccurrence> {
-      yield* SkillStatsIndex.depthFirstOccurances(self.root); // Yield the occurrences of the child stats
+      yield* SkillStatsIndex.depthFirstOccurances(root); // Yield the occurrences of the child stats
     }
     return new FluentIterable(generator); // Return the generator function
   };

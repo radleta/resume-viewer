@@ -1,123 +1,29 @@
-import React, { createContext, useContext } from "react";
-import { ResumeHook } from "../ResumeHook";
+import { createContext, useContext, useEffect, useLayoutEffect } from 'react';
+import type { ResumeIndex, Entry } from './ResumeModel';
+import type { Route, View, Params } from './RouteModel';
+import type { Publisher } from './ProfileModel';
 
-export enum ViewerView {
-  Welcome = "welcome",
-  Home = "home",
-  Infographic = "infographic",
-  Text = "text",
-  Json = "json",
-  Visualizer = "visualizer",
+// Server rendering has no layout to measure. On screen, place the chart
+// and restore the reading position before the browser paints.
+export const useViewerLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+export interface Session {
+  resume: ResumeIndex;
+  route: Route;
+  publisher?: Publisher;
+  link: (view: View, params?: Params) => string;
+  update: (params: Params) => string;
+  detail: (r: Entry) => string;
+  navigate: (hash: string, replace?: boolean) => void;
+  closeEntry: () => void;
+  share: () => void;
+  print: () => void;
+  copy: (text: string, label: string) => Promise<void>;
+  notify: (text: string) => void;
 }
-
-export interface ViewerState {
-  currentView: ViewerView;
-  isFullscreen: boolean | null;
-  resume: ResumeHook | null;
+export const ViewerContext = createContext<Session | null>(null);
+export function useViewer() {
+  const state = useContext(ViewerContext);
+  if (!state) throw Error('A ViewerProvider is required');
+  return state;
 }
-
-export const initialState: ViewerState = {
-  currentView: ViewerView.Welcome,
-  isFullscreen: null,
-  resume: null,
-};
-
-const initialResumeView = ViewerView.Home;
-
-type ViewerAction =
-  | {
-      type: "SET_VIEW";
-      view: ViewerView;
-    }
-  | {
-      type: "SET_RESUME";
-      resume: ResumeHook;
-    }
-  | {
-      type: "TOGGLE_FULLSCREEN";
-    }
-  | {
-      type: "SET_FULLSCREEN";
-      isFullscreen: boolean;
-    };
-
-export const ViewerContext = createContext<
-  [ViewerState, React.ActionDispatch<[action: ViewerAction]>] | undefined
->(undefined);
-
-// This is a debug version of the reducer that logs the state and action to the console
-const viewerReducerDebug = (
-  state: ViewerState,
-  action: ViewerAction
-): ViewerState => {
-  console.groupCollapsed(`viewerReducer: ${action.type}`, {
-    state,
-    action,
-  });
-  try {
-    const result = viewerReducerProd(state, action);
-    return result;
-  } finally {
-    console.groupEnd();
-  }
-};
-
-// This is the production version of the reducer that does not log to the console
-const viewerReducerProd = (
-  state: ViewerState,
-  action: ViewerAction
-): ViewerState => {
-  switch (action.type) {
-    case "SET_VIEW":
-      if (state.currentView === action.view) {
-        console.warn("View is the same, no need to update viewer view.");
-        return state;
-      }
-      return {
-        ...state,
-        currentView: action.view,
-      };
-    case "SET_RESUME":
-      if (state.resume === action.resume) {
-        console.warn("Resume data is the same, no need to update viewer data.");
-        return state;
-      }
-      let currentView = state.currentView;
-      if (action.resume.data !== null) {
-        currentView = initialResumeView;
-      } else {
-        currentView = ViewerView.Welcome;
-      }
-      return {
-        ...state,
-        resume: action.resume,
-        currentView: currentView,
-      };
-    case "TOGGLE_FULLSCREEN":
-      return {
-        ...state,
-        isFullscreen: state.isFullscreen === null ? true : !state.isFullscreen,
-      };
-    case "SET_FULLSCREEN":
-      return {
-        ...state,
-        isFullscreen: action.isFullscreen,
-      };
-    default:
-      throw new Error(`Unhandled action type`);
-  }
-};
-
-export const viewerReducer = import.meta.env.DEV
-  ? viewerReducerDebug
-  : viewerReducerProd;
-
-export const useViewerContext = () => {
-  const context = useContext(ViewerContext);
-  if (context === undefined) {
-    throw new Error("useViewerContext must be used within a ViewerProvider");
-  }
-  return context;
-};
-
-export type ViewerContextType = ReturnType<typeof useViewerContext>;

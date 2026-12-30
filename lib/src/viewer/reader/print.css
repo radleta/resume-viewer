@@ -1,0 +1,171 @@
+@page rv-resume {
+  size: Letter;
+  margin: 0.57in 0.67in 0.59in;
+}
+@media print {
+  :where(.rv) * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    animation: none !important;
+  }
+
+  .rv {
+    height: auto !important;
+    overflow: visible !important;
+    container-type: normal !important;
+    display: block !important;
+    background: white !important;
+    page: rv-resume;
+  }
+  .rv:has(.sheet) .rv-page,
+  :where(.rv) .rv-notice,
+  :where(.rv) .rv-layer {
+    display: none !important;
+  }
+  .rv:has(.sheet) .rv-paper {
+    display: block;
+  }
+  :where(.rv) .rv-paper {
+    font:
+      400 10pt/1.4 Inter,
+      sans-serif;
+    letter-spacing: -0.01em;
+    color: #24374e;
+    overflow-wrap: anywhere;
+  }
+  :where(.rv) .letterhead,
+  :where(.rv) .paper-meta,
+  :where(.rv) .paper-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15pt;
+  }
+  :where(.rv) .letterhead h1 {
+    font-size: 32pt;
+    font-weight: 490;
+    line-height: 1.08;
+    color: #15202c;
+  }
+  :where(.rv) .letterhead p {
+    font-size: 12pt;
+    color: #1f4374;
+    font-weight: 530;
+    margin-top: 4pt;
+  }
+  :where(.rv) .letterhead img {
+    width: 78pt;
+    height: 32pt;
+    flex: none;
+  }
+  :where(.rv) .paper-meta {
+    flex-wrap: wrap;
+    row-gap: 4pt;
+    margin: 10pt 0 13pt;
+    border-bottom: 1pt solid #b7cbe0;
+    padding-bottom: 7pt;
+    color: #3a485b;
+    font-size: 9.5pt;
+  }
+  :where(.rv) .paper-meta a,
+  :where(.rv) .paper-foot a {
+    display: inline;
+    color: #174a9b;
+    font-size: 9.5pt;
+    min-height: 0;
+  }
+  :where(.rv) .paper-summary {
+    font-size: 10.7pt;
+    line-height: 1.5;
+  }
+  :where(.rv) .sheet h2 {
+    font-size: 19pt;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #173f74;
+    margin: 17pt 0 8pt;
+    border-bottom: 0.65pt solid #bfcdde;
+    padding-bottom: 5pt;
+    break-after: avoid;
+  }
+  :where(.rv) .sheet article {
+    margin: 0 0 9.5pt;
+    break-inside: avoid;
+  }
+  :where(.rv) .sheet h3 {
+    font:
+      645 11pt/1.3 Inter,
+      sans-serif;
+    color: #182d47;
+    letter-spacing: -0.025em;
+    break-after: avoid;
+  }
+  :where(.rv) .paper-date,
+  :where(.rv) .sheet .credential > span {
+    float: right;
+    margin: 0 0 2pt 10pt;
+    font:
+      500 9.1pt/1.4 Inter,
+      sans-serif;
+    color: #465a75;
+  }
+  :where(.rv) .sheet article b {
+    font-size: 10pt;
+    font-weight: 550;
+  }
+  :where(.rv) .sheet article p {
+    text-wrap: pretty;
+    margin-top: 2pt;
+    font-size: 10pt;
+    line-height: 1.42;
+  }
+  :where(.rv) .paper-foot {
+    border-top: 0.6pt solid #bdcadd;
+    margin-top: 12pt;
+    padding-top: 8pt;
+    font-size: 9pt;
+    color: #405067;
+    break-inside: avoid;
+  }
+  :where(.rv) .paper-foot a {
+    font-size: 9pt;
+  }
+  :where(.rv) .sheet.long .paper-tags {
+    margin: 5pt 0 8pt;
+    font-size: 9pt;
+    color: #435574;
+  }
+  :where(.rv) .sheet.long article {
+    margin-bottom: 13pt;
+  }
+  :where(.rv) .sheet.long .bullets {
+    margin: 4pt 0;
+  }
+  :where(.rv) .sheet.long li + li {
+    margin-top: 2.5pt;
+  }
+  :where(.rv) .sheet.long .paper-tags {
+    line-height: 1.4;
+  }
+}
+
+@media print {
+  :where(.rv) .print-link {
+    font:
+      500 9pt/1.35 Inter,
+      sans-serif;
+    margin-left: 6pt;
+    color: #1954a4;
+    text-decoration: underline;
+    letter-spacing: -0.015em;
+  }
+  :where(.rv) .sheet:not(.long) article p {
+    font-size: 10.5pt;
+  }
+  :where(.rv) .sheet:not(.long) h2 {
+    margin-top: 18pt;
+  }
+  :where(.rv) .sheet:not(.long) article {
+    margin-bottom: 11.5pt;
+  }
+}

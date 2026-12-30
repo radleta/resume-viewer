@@ -18,11 +18,11 @@ export const BaseDateRangeSchema = z.object({
   startDate: z
     .string()
     .regex(iso8601Regex, "Must be a valid ISO8601 date")
-    .optional()
-    .transform(transformDateStringToDate),
+    .transform(transformDateStringToDate)
+    .optional(),
   endDate: z
     .string()
     .regex(iso8601Regex, "Must be a valid ISO8601 date")
-    .optional()
-    .transform(transformDateStringToDate),
+    .transform(transformDateStringToDate)
+    .optional(),
 });

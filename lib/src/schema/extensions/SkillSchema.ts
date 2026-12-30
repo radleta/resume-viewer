@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { BaseSkillSchema } from "../base/SkillSchema";
 import { generateRandomId } from "../../Identity";
-import { BaseDateRangeSchema } from "@schema/base/DateRangeSchema";
+import { BaseDateRangeSchema } from "../base/DateRangeSchema";
 
 export const SkillSchema = BaseSkillSchema.extend({
   id: z

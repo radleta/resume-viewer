@@ -5,27 +5,28 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build --base=${BASE_URL:-/}",
+    "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test:browser": "node test/browser.mjs",
     "preview": "vite preview",
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "resume-viewer": "file:../lib/resume-viewer-0.1.0.tgz",
-    "tailwindcss": "^4.1.5"
+    "resume-viewer": "file:../lib"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react-swc": "^3.8.0",
+    "axe-core": "4.14.1",
     "eslint": "^9.22.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
+    "playwright-core": "1.57.0",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.26.1",
     "vite": "^6.3.1"

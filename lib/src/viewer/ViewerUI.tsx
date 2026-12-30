@@ -1,111 +1,335 @@
-import { FC, useCallback, useEffect, useRef } from "react";
-import { TextViewUI } from "./text/TextViewUI";
-import { useViewerContext, ViewerView } from "./ViewerHook";
-import { InfographicViewUI } from "./infographic/InfographicViewUI";
-import { ViewerProvider } from "./ViewerProvider";
-import { WelcomeViewUI } from "./WelcomeViewUI";
-import { ErrorViewUI } from "./ErrorViewUI";
-import { JsonViewUI } from "./json/JsonViewUI";
-import { ViewerNavUI } from "./ViewerNavUI";
-import { VisualizerViewUI } from "./visualizer/VisualizerViewUI";
-import { useFullscreen } from "./FullScreenHook";
-import { HomeViewUI } from "./HomeViewUI";
-import { LoadingUI } from "./LoadingUI";
-import { PrototypeUI } from "./PrototypeUI";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { flushSync } from 'react-dom';
+import { useRemoteDocument } from './DocumentHook';
+import { buildResume } from './ResumeModel';
+import { address, views, type View } from './RouteModel';
+import { useRoute } from './RouteHook';
+import { ViewerContext, useViewerLayoutEffect, type Session } from './ViewerHook';
+import { parseDocument, download, type SourceDocument } from './DocumentModel';
+import type { ViewerProfile, Example, Publisher } from './ProfileModel';
+import { ModalUI, HeaderUI, FooterUI } from './CommonUI';
+import { EntryUI } from './EntryUI';
+import { ReaderUI } from './reader/ReaderUI';
+import { ProjectsUI } from './reader/ProjectsUI';
+import { PrintUI, PrintOptionsUI } from './reader/PrintUI';
+import { WelcomeUI } from './open/WelcomeUI';
+import { sampleText } from './open/sample';
 
-type ResumeViewerUIProps = {
+const TimelineUI = lazy(() => import('./timeline/TimelineUI'));
+const ConnectionsUI = lazy(() => import('./connections/ConnectionsUI'));
+const SourceUI = lazy(() => import('./source/SourceUI'));
+
+export interface ResumeViewerProps {
   jsonResumeUrl?: string | null;
-};
+  profile?: ViewerProfile;
+  example?: Example;
+  publisher?: Publisher;
+  onReady?: () => void;
+  onError?: (message: string) => void;
+}
+type Dialog = 'print' | 'local' | { label: string; value: string } | null;
 
-/**
- * The main component for the Resume Viewer UI.
- * It provides the context and renders the appropriate view based on the current state.
- *
- * @param {string} jsonResumeUrl - The URL of the JSON resume to be displayed.
- * @returns {JSX.Element} The rendered component.
- */
-export const ResumeViewerUI: FC<ResumeViewerUIProps> = ({ jsonResumeUrl }) => {
-  return (
-    <ViewerProvider url={jsonResumeUrl}>
-      <div className="fill-screen bg-background items-center justify-center">
-        <ViewerUI />
-      </div>
-    </ViewerProvider>
-  );
-};
-
-type ViewerUIProps = {};
-
-const ViewerUI: FC<ViewerUIProps> = () => {
-  const [state, dispatch] = useViewerContext();
-  const { resume, currentView, isFullscreen } = state;
-  const { isPending, error, refresh } = resume || {};
-  const viewerRef = useRef<HTMLDivElement>(null);
-  const showNav =
-    currentView !== ViewerView.Welcome && currentView !== ViewerView.Home;
-
-  // Reset scroll position to top of the body when the current view changes
-  useEffect(() => {
-    document.documentElement.scrollTo(0, 0);
-  }, [currentView]);
-
-  // Custom hook to handle fullscreen functionality
-  useFullscreen(
-    viewerRef,
-    isFullscreen,
-    useCallback(
-      (change: boolean) => {
-        if (change !== isFullscreen) {
-          dispatch({ type: "SET_FULLSCREEN", isFullscreen: change });
-        }
-      },
-      // 'dispatch' is stable and does not change, so we omit it intentionally.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [isFullscreen]
-    )
-  );
-
-  if (error) {
-    return <ErrorViewUI error={error} onRetry={refresh} />;
+function CurrentViewUI({ view }: { view: View }) {
+  switch (view) {
+    case 'timeline':
+      return <TimelineUI />;
+    case 'connections':
+      return <ConnectionsUI />;
+    case 'projects':
+      return <ProjectsUI />;
+    case 'source':
+      return <SourceUI />;
+    default:
+      return <ReaderUI />;
   }
+}
 
-  const renderView = () => {
-    switch (currentView) {
-      case ViewerView.Welcome:
-        return <WelcomeViewUI />;
-      case ViewerView.Home:
-        return <HomeViewUI />;
-      case ViewerView.Infographic:
-        return <InfographicViewUI />;
-      case ViewerView.Text:
-        return <TextViewUI />;
-      case ViewerView.Json:
-        return <JsonViewUI />;
-      case ViewerView.Visualizer:
-        return <VisualizerViewUI />;
-      default:
-        // Show an error message if the view is not recognized
-        return (
-          <div className="p-4 text-center text-red-500 border border-red-200 rounded-lg bg-red-50">
-            Error: Unknown view type.
-          </div>
-        );
+class Boundary extends Component<
+  { children: ReactNode; onError?: ResumeViewerProps['onError'] },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.('Part of the viewer could not be loaded.');
+  }
+  render() {
+    return this.state.failed ? (
+      <div className="rv-failure" role="alert">
+        <h2>Unable to load this view</h2>
+        <p>Try reloading the page to get the latest version.</p>
+        <button type="button" className="primary" onClick={() => window.location.reload()}>
+          Reload
+        </button>
+      </div>
+    ) : (
+      this.props.children
+    );
+  }
+}
+
+function ReadyUI({ onRender }: { onRender: () => void }) {
+  useViewerLayoutEffect(onRender);
+  return null;
+}
+
+function ApplicationUI({
+  jsonResumeUrl,
+  profile,
+  example,
+  publisher,
+  onReady,
+  onError,
+}: ResumeViewerProps) {
+  const { hash, route, page, navigate, onLink, positionPage } = useRoute(!!jsonResumeUrl);
+  const { mode, view, params } = route;
+  const [file, setFile] = useState<SourceDocument>();
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [notice, setNotice] = useState('');
+  const [paper, setPaper] = useState<boolean | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const activeSource = useRef<SourceDocument | 'welcome' | undefined>(undefined);
+  const sample = useMemo(() => (mode === 'sample' ? parseDocument(sampleText) : undefined), [mode]);
+  const remote = useRemoteDocument(
+    jsonResumeUrl || (mode === 'example' ? example?.url : undefined),
+  );
+  const source = mode === 'local' ? file : sample || remote.source;
+  const welcome = route.welcome || (mode === 'local' && !file) || (mode === 'example' && !example);
+  const selectedProfile = mode === 'host' && jsonResumeUrl ? profile : undefined;
+  const resume = useMemo(
+    () => (source ? buildResume(source, selectedProfile, mode === 'local') : undefined),
+    [source, selectedProfile, mode],
+  );
+  const entry = resume?.byKey.get(params.detail);
+  const title =
+    resume && !welcome
+      ? resume.local
+        ? views[view]
+        : (entry?.short || views[view]) + ' · ' + resume.name
+      : 'Open a resume';
+  useEffect(() => {
+    if (remote.error && !welcome) onError?.(remote.error);
+  }, [remote.error, onError, welcome]);
+  useEffect(() => {
+    const previous = document.title;
+    document.title = title + ' · Resume Viewer';
+    return () => {
+      document.title = previous;
+    };
+  }, [title]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const notify = useCallback((message: string) => {
+    window.clearTimeout(timer.current);
+    setNotice(message);
+    timer.current = window.setTimeout(() => setNotice(''), 2700);
+  }, []);
+  useEffect(() => {
+    setDialog(null);
+    setPaper(null);
+  }, [mode, view, params.detail]);
+  useEffect(() => {
+    if (!resume || welcome) return;
+    function keyboard(e: KeyboardEvent) {
+      if (
+        e.defaultPrevented ||
+        !e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      const target = e.target as Element;
+      if (
+        target.closest('textarea,input,select,[contenteditable]') ||
+        (target !== document.body && !page.current?.contains(target))
+      )
+        return;
+      const shortcuts: Record<string, View> = {
+        '1': 'connections',
+        '2': 'reader',
+        '3': 'source',
+        '4': 'timeline',
+        '5': 'projects',
+      };
+      if (shortcuts[e.key]) {
+        e.preventDefault();
+        navigate(address(mode, shortcuts[e.key]));
+      }
+    }
+    const before = () => flushSync(() => setPaper((old) => old ?? false));
+    const after = () => setPaper(null);
+    window.addEventListener('keydown', keyboard);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('keydown', keyboard);
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, [mode, resume, navigate, page, welcome]);
+  const print = (full: boolean) => {
+    flushSync(() => {
+      setDialog(null);
+      setPaper(full);
+    });
+    void document.fonts.ready.then(() => window.print());
+  };
+  async function copy(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      notify(label + ' copied');
+    } catch {
+      setDialog({ value, label });
+    }
+  }
+  const link: Session['link'] = (view, params) => address(mode, view, params);
+  const update: Session['update'] = (changes) => link(view, { ...params, ...changes });
+  const closeEntry = () => {
+    if (history.state?.viewer?.drawer && history.length > 1) history.back();
+    else navigate(update({ detail: null }), true);
+  };
+  const renderReady = () => {
+    // The server emits the welcome page without a URL fragment. Wait for
+    // hydration to open the actual deep link before notifying the host.
+    if (hash !== window.location.hash) return;
+    positionPage();
+    const next = welcome ? 'welcome' : source;
+    if (activeSource.current !== next) {
+      activeSource.current = next;
+      onReady?.();
     }
   };
-
+  const rootProps = { ref: page, tabIndex: -1, className: 'rv-page', onClick: onLink };
+  if (welcome)
+    return (
+      <div {...rootProps}>
+        <WelcomeUI
+          example={example}
+          publisher={publisher}
+          reopen={mode === 'local'}
+          canReturn={!!file}
+          onForget={() => setFile(undefined)}
+          onOpen={(doc) => {
+            setFile(doc);
+            navigate(address('local', 'reader'));
+          }}
+        />
+        <ReadyUI onRender={renderReady} />
+      </div>
+    );
+  if (!resume)
+    return (
+      <div {...rootProps}>
+        <main className="wrap rv-failure">
+          {remote.error ? (
+            <>
+              <h1>Unable to open this resume</h1>
+              <p role="alert">{remote.error}</p>
+              <div className="link-row">
+                <button className="primary" onClick={remote.retry}>
+                  Try again
+                </button>
+                {!jsonResumeUrl && (
+                  <a className="text-link" href="#open">
+                    Open another resume
+                  </a>
+                )}
+              </div>
+            </>
+          ) : (
+            <p role="status">Opening resume…</p>
+          )}
+        </main>
+      </div>
+    );
+  const session: Session = {
+    resume,
+    route,
+    link,
+    update,
+    navigate,
+    closeEntry,
+    copy,
+    notify,
+    publisher,
+    detail: (r) => update({ detail: r.key }),
+    share: () => (resume.local ? setDialog('local') : void copy(window.location.href, 'Link')),
+    print: () => setDialog('print'),
+  };
+  const dismiss = () => setDialog(null);
   return (
-    <div ref={viewerRef} className="fill-screen flex flex-col gap-4 relative">
-      <PrototypeUI />
-      <LoadingUI
-        isLoading={isPending}
-        minDisplayTime={1000}
-        fadeTransitionDuration={800}
-        initialEaseInDuration={800}
-        exitDuration={800}
-      >
-        {renderView()}
-        {showNav && <ViewerNavUI />}
-      </LoadingUI>
+    <ViewerContext.Provider value={session}>
+      <div {...rootProps} data-view={view}>
+        <HeaderUI />
+        <Suspense
+          fallback={
+            <main className="wrap rv-failure">
+              <p role="status">Loading view…</p>
+            </main>
+          }
+        >
+          <CurrentViewUI view={view} />
+          <ReadyUI onRender={renderReady} />
+        </Suspense>
+        <FooterUI />
+      </div>
+      <div onClick={onLink}>
+        {entry && <EntryUI key={entry.key} entry={entry} notice={notice} />}
+        {dialog === 'print' && <PrintOptionsUI onClose={dismiss} onPrint={print} />}
+        {dialog === 'local' && (
+          <ModalUI compact title="This file stays in this tab" onClose={dismiss}>
+            <p>
+              A link cannot include a local file. You can print a copy or save the original JSON.
+            </p>
+            <div className="link-row">
+              <button type="button" className="primary" onClick={session.print}>
+                Print / PDF
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => download(resume.source.text)}
+              >
+                Save JSON
+              </button>
+            </div>
+          </ModalUI>
+        )}
+        {dialog && typeof dialog === 'object' && (
+          <ModalUI compact title={'Copy ' + dialog.label.toLowerCase()} onClose={dismiss}>
+            <p>Use your device’s copy command.</p>
+            <textarea aria-label={dialog.label} rows={8} readOnly value={dialog.value} />
+          </ModalUI>
+        )}
+      </div>
+      {!entry && (
+        <div className="rv-notice" role="status" aria-live="polite">
+          {notice}
+        </div>
+      )}
+      <div className="rv-paper">{paper !== null && <PrintUI full={paper} />}</div>
+    </ViewerContext.Provider>
+  );
+}
+
+export function ResumeViewerUI(props: ResumeViewerProps) {
+  return (
+    <div className="rv">
+      <Boundary onError={props.onError}>
+        <ApplicationUI {...props} />
+      </Boundary>
     </div>
   );
-};
+}

@@ -72,29 +72,27 @@ export class FluentIterable<T> implements Iterable<T> {
 
   map<U>(fn: (item: T, index: number) => U): FluentIterable<U> {
     return new FluentIterable(() => {
-      const self = this;
-      function* generator(): Generator<U> {
+      function* generator(source: Iterable<T>): Generator<U> {
         let index = 0;
-        for (const item of self) {
+        for (const item of source) {
           yield fn(item, index++);
         }
       }
-      return generator();
+      return generator(this);
     });
   }
 
   filter(predicate: (item: T, index: number) => boolean): FluentIterable<T> {
     return new FluentIterable(() => {
-      const self = this;
-      function* generator(): Generator<T> {
+      function* generator(source: Iterable<T>): Generator<T> {
         let index = 0;
-        for (const item of self) {
+        for (const item of source) {
           if (predicate(item, index++)) {
             yield item;
           }
         }
       }
-      return generator();
+      return generator(this);
     });
   }
 
@@ -108,38 +106,32 @@ export class FluentIterable<T> implements Iterable<T> {
   }
 
   count(): number {
-    let count = 0;
-    for (const _ of this) {
-      count++;
-    }
-    return count;
+    return this.reduce((total) => total + 1, 0);
   }
 
   take(n: number): FluentIterable<T> {
     return new FluentIterable(() => {
-      const self = this;
-      function* generator(): Generator<T> {
+      function* generator(source: Iterable<T>): Generator<T> {
         let i = 0;
-        for (const item of self) {
+        for (const item of source) {
           if (i++ >= n) break;
           yield item;
         }
       }
-      return generator();
+      return generator(this);
     });
   }
 
   skip(n: number): FluentIterable<T> {
     return new FluentIterable(() => {
-      const self = this;
-      function* generator(): Generator<T> {
+      function* generator(source: Iterable<T>): Generator<T> {
         let i = 0;
-        for (const item of self) {
+        for (const item of source) {
           if (i++ < n) continue;
           yield item;
         }
       }
-      return generator();
+      return generator(this);
     });
   }
 
@@ -163,23 +155,21 @@ export class FluentIterable<T> implements Iterable<T> {
 
   concat<U>(other: Iterable<U>): FluentIterable<T | U> {
     return new FluentIterable(() => {
-      const self = this;
-      function* generator(): Generator<T | U> {
-        yield* self;
+      function* generator(source: Iterable<T>): Generator<T | U> {
+        yield* source;
         yield* other;
       }
-      return generator();
+      return generator(this);
     });
   }
 
   append(item: T): FluentIterable<T> {
     return new FluentIterable(() => {
-      const self = this;
-      function* generator(): Generator<T> {
-        yield* self;
+      function* generator(source: Iterable<T>): Generator<T> {
+        yield* source;
         yield item;
       }
-      return generator();
+      return generator(this);
     });
   }
 
@@ -208,13 +198,12 @@ export class FluentIterable<T> implements Iterable<T> {
 
   flatMap<U>(fn: (item: T) => Iterable<U>): FluentIterable<U> {
     return new FluentIterable(() => {
-      const self = this;
-      function* generator(): Generator<U> {
-        for (const item of self) {
+      function* generator(source: Iterable<T>): Generator<U> {
+        for (const item of source) {
           yield* fn(item); // No need to check for FluentIterable explicitly.
         }
       }
-      return generator();
+      return generator(this);
     });
   }
 

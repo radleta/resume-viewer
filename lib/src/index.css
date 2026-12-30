@@ -1,190 +1,76 @@
-@import "tailwindcss" important;
-@import "@fontsource/inter"; /* or static if preferred */
+@import './viewer/base.css';
+@import './viewer/reader/reader.css';
+@import './viewer/explore.css';
+@import './viewer/open/open.css';
+@import './viewer/reader/print.css';
 
-@theme {
-  /* Core Colors - Backgrounds and Neutrals */
-  --color-background: #1c1c1c;
-  --color-surface: #2b2b2b;
-  --color-primary: #ffffff;
-  --color-secondary: #cbd5e1;
-  --color-border: #3c3c3c;
-  --color-muted: #a1a1aa;
-  --color-base: #e5e7eb;
-
-  /* Accent Colors - Neon / Glow Feel */
-  --color-accent: #454545; /* base accent gray */
-  --color-accent-light: #6b7280; /* light gray */
-  --color-accent-dark: #111827; /* dark gray */
-  --color-accent-purple: #a855f7;
-  --color-accent-cyan: #06b6d4;
-  --color-accent-green: #22c55e;
-  --color-accent-orange: #f97316;
-  --color-accent-pink: #ec4899;
-  --color-accent-yellow: #facc15;
-  --color-accent-blue: #3b82f6;
-  --color-accent-red: #ef4444;
-  --color-accent-purple-light: #d8b4fe;
-  --color-accent-cyan-light: #67e8f9;
-  --color-accent-green-light: #86efac;
-  --color-accent-orange-light: #fdba74;
-  --color-accent-pink-light: #f9a8d4;
-  --color-accent-yellow-light: #fef08a;
-  --color-accent-blue-light: #93c5fd;
-  --color-accent-red-light: #fca5a1;
-  --color-accent-purple-dark: #7e22ce;
-  --color-accent-cyan-dark: #0e7490;
-  --color-accent-green-dark: #15803d;
-  --color-accent-orange-dark: #c2410c;
-  --color-accent-pink-dark: #db2777;
-  --color-accent-yellow-dark: #ca8a04;
-  --color-accent-blue-dark: #1d4ed8;
-  --color-accent-red-dark: #b91c1c;
-
-  /* Gradients */
-  --gradient-purple-pink: linear-gradient(90deg, #a855f7 0%, #ec4899 100%);
-  --gradient-cyan-blue: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
-  --gradient-green-yellow: linear-gradient(90deg, #22c55e 0%, #facc15 100%);
-  --gradient-orange-red: linear-gradient(90deg, #f97316 0%, #ef4444 100%);
-  --gradient-blue-purple: linear-gradient(90deg, #3b82f6 0%, #a855f7 100%);
-  --gradient-pink-purple: linear-gradient(90deg, #ec4899 0%, #a855f7 100%);
-  --gradient-yellow-green: linear-gradient(90deg, #facc15 0%, #22c55e 100%);
-  --gradient-red-orange: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
-  --gradient-purple-blue: linear-gradient(90deg, #a855f7 0%, #3b82f6 100%);
-  --gradient-pink-blue: linear-gradient(90deg, #ec4899 0%, #3b82f6 100%);
-  --gradient-yellow-red: linear-gradient(90deg, #facc15 0%, #ef4444 100%);
-  --gradient-green-blue: linear-gradient(90deg, #22c55e 0%, #3b82f6 100%);
-  --gradient-orange-purple: linear-gradient(90deg, #f97316 0%, #a855f7 100%);
-  --gradient-blue-green: linear-gradient(90deg, #3b82f6 0%, #22c55e 100%);
-  --gradient-red-yellow: linear-gradient(90deg, #ef4444 0%, #facc15 100%);
-  --gradient-purple-orange: linear-gradient(90deg, #a855f7 0%, #f97316 100%);
-
-  /* Fonts */
-  --font-sans: "Inter", sans-serif;
-  --font-heading: "Inter", sans-serif;
-  --font-body: "Inter", sans-serif;
-
-  /* Font Weights */
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  /* Spacing */
-  --spacing-section: 3rem; /* e.g. py-12 */
-  --spacing-card: 1.5rem; /* e.g. p-6 */
-
-  /* Border Radius */
-  --radius-card: 1rem; /* rounded-2xl */
-  --radius-button: 0.75rem; /* rounded-xl */
-  --radius-input: 0.5rem; /* rounded-lg */
-  --radius-avatar: 9999px;
-
-  /* Shadows */
-  --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.3);
-  --inset-shadow-button-inner: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  --shadow-button-hover: 0 4px 6px rgba(0, 0, 0, 0.4);
-
-  /* Glassmorphism */
-  --glass-bg: rgba(30, 41, 59, 0.35);
-  --glass-blur: blur(8px);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --neon-glow: 0 0 12px var(--color-accent-blue),
-    0 0 24px var(--color-accent-blue);
-  --neon-glow-magenta: 0 0 12px #a855f7, 0 0 24px #ec4899;
-  --neon-glow-amber: 0 0 12px #facc15, 0 0 24px #f97316;
-  --neon-glow-green: 0 0 12px #22c55e, 0 0 24px #86efac;
-  --neon-glow-red: 0 0 12px #ef4444, 0 0 24px #fca5a1;
-  --neon-glow-blue: 0 0 12px #3b82f6, 0 0 24px #93c5fd;
-  --neon-glow-cyan: 0 0 12px #06b6d4, 0 0 24px #67e8f9;
-  --neon-glow-purple: 0 0 12px #a855f7, 0 0 24px #d8b4fe;
+.rv {
+  container-type: inline-size;
+  position: relative;
+  height: var(--resume-viewer-height, 100vh);
+  height: var(--resume-viewer-height, 100dvh);
+  min-width: 0;
+  width: 100%;
+  isolation: isolate;
 }
-
-button {
-  @apply hover:cursor-pointer;
+.rv .rv-layer {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
 }
-
-button.btn {
-  @apply rounded-[var(--radius-button)];
-  @apply shadow-[var(--shadow-button-hover)];
-  @apply shadow-[var(--inset-shadow-button-inner)];
-  @apply hover:shadow-[var(--shadow-card)];
-  @apply px-4 py-2;
-  @apply bg-accent text-primary;
-  @apply text-sm;
-  @apply transition-all duration-200 ease-in-out;
-  @apply hover:bg-accent-blue hover:outline-none;
-  @apply focus:border-primary;
+.rv .rv-layer:not([open]) {
+  display: none;
 }
-
-button.btn:disabled {
-  @apply bg-accent/50;
-  @apply text-primary/50;
-  @apply cursor-not-allowed;
+.rv .rv-layer::backdrop {
+  background: transparent;
 }
-
-button.active {
-  @apply bg-accent-blue/25;
-  @apply font-bold;
-  @apply text-primary;
-  @apply inset-shadow-[var(--inset-shadow-button-inner)];
+.rv .rv-layer:has(.compact-dialog) {
+  padding: 18px;
 }
-
-.fill-screen {
-  @apply min-w-full min-h-full;
-  @apply flex-auto;
+.rv .rv-layer .modal {
+  min-width: 0;
 }
-
-body.fill-screen {
-  @apply flex;
+.rv .rv-layer .drawer-tools .when {
+  font-size: 14px;
 }
-
-.resume-viewer {
-  @apply flex flex-col;
-  @apply min-w-full;
-  @apply min-h-full;
-  @apply bg-background;
-  @apply text-primary;
+.rv .rv-layer textarea {
+  width: 100%;
+  max-width: 100%;
 }
-
-@keyframes spin-fast {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+.rv:has(dialog[open]) .rv-page {
+  overflow: hidden;
 }
-
-@keyframes spin-slow {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(-360deg);
-  }
+.rv .rv-failure {
+  padding: clamp(24px, 10%, 94px) 7%;
+  line-height: 1.6;
 }
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.rv .rv-failure :is(h1, h2, p) {
+  margin-bottom: 20px;
 }
-
-.animate-spin-fast {
-  animation: spin-fast 0.8s linear infinite;
+.rv .demo-header .product-logo img {
+  display: block;
 }
-
-.animate-spin-slow {
-  animation: spin-slow 1.6s linear infinite;
+.rv .reader-intro .byline {
+  flex-wrap: wrap;
 }
-
-.card {
-  @apply rounded-[var(--radius-card)];
-  @apply shadow-[var(--shadow-card)];
-  @apply bg-[var(--color-surface)];
+.rv .code-grid nav a {
+  overflow-wrap: anywhere;
+}
+.rv .spotlight:focus:not(:focus-visible) {
+  outline: 0;
+}
+.rv .header .skip-link {
+  top: 5px;
+}
+.rv .rv-page {
+  scroll-padding-top: 92px;
+}
+.rv .demo-hero h1 em {
+  font-style: italic;
 }

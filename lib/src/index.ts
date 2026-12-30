@@ -1,14 +1,13 @@
-// This file is the entry point for the library. It is used to export the components and types for the library.
-
-// In your main.tsx or index.ts
-import "./index.css";
-
-// Export the main component
-export { ResumeViewerUI as ResumeViewer } from "./viewer/ViewerUI";
-
-// Export the schema types
-export * from "./schema";
-export * from "./analyzer";
-export * from "./FluentIterable";
-export * from "./FluentSet";
-export * from "./FluentMap";
+import './index.css';
+export { ResumeViewerUI as ResumeViewer, type ResumeViewerProps } from './viewer/ViewerUI';
+export {
+  ViewerProfileSchema,
+  type ViewerProfile,
+  type Example,
+  type Publisher,
+} from './viewer/ProfileModel';
+export * from './schema';
+export * from './analyzer';
+export * from './FluentIterable';
+export * from './FluentSet';
+export * from './FluentMap';

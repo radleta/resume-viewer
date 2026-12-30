@@ -16,3 +16,5 @@ jobs:
           cache: "npm"
           cache-dependency-path: "**/package-lock.json"
       - run: bash build.sh
+      - run: app/node_modules/.bin/playwright-core install --with-deps chromium --only-shell
+      - run: npm --prefix app run test:browser

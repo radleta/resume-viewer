@@ -1,12 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
     <title>Resume Viewer</title>
+    <meta
+      name="description"
+      content="Explore a JSON Resume through a career timeline, skill connections and a printable reader. Open an example or read a local file in your browser."
+    />
+    <link rel="icon" type="image/svg+xml" href="/viewer.svg" />
   </head>
-  <body class="flex" style="min-height: 100vh">
-    <div id="resume-viewer" class="resume-viewer"></div>
+  <body>
+    <div id="resume-viewer">
+      <noscript
+        >Enable JavaScript to use Resume Viewer or
+        <a href="https://www.richardadleta.com/resume/full">read the example resume online</a
+        >.</noscript
+      >
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

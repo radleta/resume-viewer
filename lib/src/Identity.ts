@@ -1,7 +1,8 @@
 // Utility function to generate a consistent hash from an object
-export function generateHashId(obj: Record<string, any>): string {
+export function generateHashId(obj: Record<string, unknown>): string {
   // Remove id field if it exists to avoid circular references
-  const { id, ...rest } = obj;
+  const rest = { ...obj };
+  delete rest.id;
 
   // Create a string from the object's values
   const str = JSON.stringify(rest);
@@ -17,17 +18,17 @@ export function generateHashId(obj: Record<string, any>): string {
 }
 
 // Utility to ensure all elements have IDs
-export function ensureIds<T extends Record<string, any>>(
+export function ensureIds<T extends Record<string, unknown>>(
   items: T[]
 ): (T & { id: string })[] {
   return items.map((item) => ({
     ...item,
-    id: item.id || generateHashId(item),
+    id: typeof item.id === "string" && item.id ? item.id : generateHashId(item),
   }));
 }
 
 // Utility to generate a unique ID for an object
-export function generateUniqueId<T extends Record<string, any>>(
+export function generateUniqueId<T extends Record<string, unknown>>(
   obj: T,
   existingIds: Set<string>
 ): string {

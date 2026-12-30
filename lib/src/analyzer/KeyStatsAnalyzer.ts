@@ -1,4 +1,4 @@
-import { Resume, ResumeWork } from "@schema/ResumeSchema";
+import { Resume, ResumeWork } from "../schema/ResumeSchema";
 import { differenceInMonths } from "../Time";
 
 /**
