@@ -163,13 +163,13 @@ describe('resume index and timeline', () => {
   it('draws a clipped role without implying it starts or ends in view', () => {
     const e = make().all.find((t) => t.open)!;
     const chart = layout([2022, 2025], 390, 'full', false);
-    const clipped = arc(chart, e, 0, true);
+    const clipped = arc(chart, e, 0);
     expect(clipped.left && clipped.right).toBe(true);
     expect(clipped.h0).toBeGreaterThan(0);
     expect(clipped.h1).toBeGreaterThan(0);
     expect(clipped.path(1)).not.toContain('NaN');
     const all = layout(dateRange([e]), 1440, 'full', false);
-    expect(arc(all, e, 0, false)).toMatchObject({ left: false, right: false });
+    expect(arc(all, e, 0)).toMatchObject({ left: false, right: false });
   });
   it('distinguishes selected examples from supplied tags', () => {
     const role = make().work[0].key;
@@ -205,7 +205,19 @@ describe('navigation', () => {
       view: 'timeline',
       mode: 'example',
     });
-    expect(parseRoute('#infographic', true).view).toBe('connections');
+    expect(parseRoute('#infographic', true).view).toBe('infographic');
+    for (const [old, label] of [
+      ['reader', 'resume'],
+      ['text', 'resume'],
+      ['connections', 'skills'],
+      ['source', 'json'],
+      ['timeline', 'visualizer'],
+    ]) {
+      const route = parseRoute('#sample/' + old + '?item=entry', false);
+      expect(address(route.mode, route.view, route.params)).toBe(
+        '#sample/' + label + '?item=entry',
+      );
+    }
     expect(parseRoute('#constructor', true).view).toBe('reader');
     expect(
       parseRoute(address('sample', 'connections', { topic: 'C++ and C#', item: null }), false)

@@ -5,12 +5,20 @@ import { IconUI } from '../IconUI';
 import { ToolUI, EmptyUI, IdentityUI } from '../CommonUI';
 import { BadgeUI, TagsUI } from '../EntryUI';
 import { dateRange, timelineState, visible } from './TimelineModel';
+import MovieUI from '../visualizer/MovieUI';
 import { LandscapeUI } from './LandscapeUI';
 
 export default function TimelineUI() {
   const { resume, route, link, update, detail, navigate } = useViewer();
   const { items, rows, entry: r, range, span, shown, trace } = timelineState(resume, route.params);
   const [query, setQuery] = useState('');
+  const [cinema, setCinema] = useState<'play' | 'explore' | null>(() =>
+    items.length &&
+    Object.keys(route.params).length === 0 &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'play'
+      : null,
+  );
   const results = rows.filter((row) =>
     normalize([row.name, row.short, row.position, row.date].join(' ')).includes(normalize(query)),
   );
@@ -45,7 +53,7 @@ export default function TimelineUI() {
   }, [r, query]);
   useEffect(() => {
     const root = chart.current?.closest('.rv');
-    if (!root || !items.length || route.params.detail) return;
+    if (!root || !items.length || route.params.detail || cinema) return;
     function arrows(e: KeyboardEvent) {
       if (
         e.defaultPrevented ||
@@ -75,7 +83,7 @@ export default function TimelineUI() {
       <main className="wrap interior">
         <IdentityUI />
         <div className="page-head">
-          <h1>Career timeline</h1>
+          <h1>Visualizer</h1>
         </div>
         <EmptyUI
           title="No roles or projects"
@@ -141,6 +149,21 @@ export default function TimelineUI() {
   }
   return (
     <main className="line-view">
+      {cinema && !!items.length && (
+        <MovieUI
+          entries={items}
+          selected={items.find((item) => item === r)}
+          play={cinema === 'play'}
+          close={(item, show) => {
+            setCinema(null);
+            if (item) {
+              setQuery('');
+              if (show) navigate(update({ item: item.key, detail: item.key, range: 'all' }));
+              else navigate(pick(item), true);
+            }
+          }}
+        />
+      )}
       <section className="night" ref={chart}>
         <div className="wrap">
           <div className="chart-heading">
@@ -149,7 +172,7 @@ export default function TimelineUI() {
                 {resume.name}
                 {!!items.length && <> &nbsp; / &nbsp; {years}</>}
               </span>
-              <h1>Career timeline</h1>
+              <h1>Visualizer</h1>
               {trace && (
                 <div className="trace-heading">
                   <a href={link('connections', { topic: trace.key, kind: route.params.kind })}>
@@ -168,18 +191,30 @@ export default function TimelineUI() {
               )}
             </div>
             {!!items.length && (
-              <div className="segment">
-                {controls.map(([key, label]) => (
-                  <a
-                    key={key}
-                    href={update({ range: key, item: r.key })}
-                    className={range === key ? 'chosen' : ''}
-                    aria-current={range === key}
-                    onClick={() => setQuery('')}
-                  >
-                    {label}
-                  </a>
-                ))}
+              <div className="timeline-controls">
+                <div className="film-launch">
+                  <button type="button" onClick={() => setCinema('play')}>
+                    <IconUI name="play" size={16} /> Play timeline
+                  </button>
+                  <ToolUI
+                    icon="expand"
+                    label="Explore full screen"
+                    onClick={() => setCinema('explore')}
+                  />
+                </div>
+                <div className="segment">
+                  {controls.map(([key, label]) => (
+                    <a
+                      key={key}
+                      href={update({ range: key, item: r.key })}
+                      className={range === key ? 'chosen' : ''}
+                      aria-current={range === key}
+                      onClick={() => setQuery('')}
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </div>

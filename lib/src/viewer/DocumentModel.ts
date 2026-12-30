@@ -7,7 +7,8 @@ import { BaseSkillSchema } from '../schema/base/SkillSchema';
 // Use the wire format here. The analysis API deliberately converts dates and
 // supplies internal IDs. Those conversions must never reach a source download.
 const optionalText = z.string().nullish();
-const named = z.union([z.string(), z.object({ name: z.string() })]);
+const period = { startDate: optionalText, endDate: optionalText };
+const named = z.union([z.string(), z.object({ name: z.string(), ...period })]);
 const tags = z.array(named).nullish();
 const location = z.object({ city: optionalText, region: optionalText, countryCode: optionalText });
 const basics = BaseBasicsSchema.pick({
@@ -43,7 +44,7 @@ const common = {
 };
 const work = BaseWorkSchema.extend(common);
 const project = BaseProjectSchema.extend(common);
-const skill = BaseSkillSchema.extend({ name: optionalText, keywords: tags });
+const skill = BaseSkillSchema.extend({ name: optionalText, keywords: tags, ...period });
 export const sections = {
   education: 'Education',
   certificates: 'Certificates',

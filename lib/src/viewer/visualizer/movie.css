@@ -1,0 +1,618 @@
+/* The theater fills the viewport. Native browser full screen remains an
+   explicit choice and the chart also works inside an embedded viewer. */
+:where(.rv) .timeline-controls,
+:where(.rv) .film-launch,
+:where(.rv) .film-launch button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+:where(.rv) .timeline-controls {
+  justify-content: flex-end;
+  gap: 17px;
+}
+:where(.rv) .film-launch {
+  gap: 0;
+}
+:where(.rv) .film-launch button {
+  font-weight: 550;
+  min-height: 42px;
+  font-size: 15px;
+  color: #e3f3ff;
+}
+:where(.rv) .film-launch button:hover {
+  background: #1c4066;
+  color: #fff;
+}
+:where(.rv) .film-launch button:first-child {
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+:where(.rv) .film-launch .ico {
+  color: #83efe0;
+}
+:where(.rv) .rv-page:has(.cinema[open]) {
+  overflow: hidden;
+}
+:where(.rv) dialog.cinema {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #081932;
+  color: white;
+  overflow: hidden;
+}
+:where(.rv) .cinema::backdrop {
+  background: #081932;
+}
+:where(.rv) .cinema-wall {
+  --foam: #83f1db;
+  --slate: #b8cee9;
+  --unit: min(5.5vw, 94px);
+  background:
+    radial-gradient(ellipse 88% 72% at 71% 61%, #174673, transparent 74%),
+    linear-gradient(130deg, #08182c, #0f2643 65%, #0a1d38);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+  width: 100%;
+  padding: 0 var(--unit);
+  overflow: auto;
+  container-type: inline-size;
+  outline: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: #fff;
+}
+:where(.rv) .cinema-wall:fullscreen {
+  height: 100vh;
+}
+:where(.rv) .cinema-wall :is(button, select) {
+  color: inherit;
+}
+:where(.rv) .cinema-wall :is(button, select):hover {
+  color: var(--foam);
+}
+:where(.rv) .cinema-wall button:focus-visible,
+:where(.rv) .cinema-wall select:focus-visible,
+:where(.rv) .scrub > div:focus-within,
+:where(.rv) .chapters:focus-within {
+  outline: 2px solid var(--foam);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+:where(.rv) .cinema-top,
+:where(.rv) .cinema-top > div,
+:where(.rv) .cinema-top button,
+:where(.rv) .cinema-date,
+:where(.rv) .context-line,
+:where(.rv) .context-line button,
+:where(.rv) .cinema-controls > *,
+:where(.rv) .transport button,
+:where(.rv) .playback label,
+:where(.rv) .scrub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:where(.rv) .cinema-top {
+  flex: none;
+  justify-content: space-between;
+  min-height: clamp(64px, 9vh, 92px);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid #bad7ff38;
+  margin-bottom: 7px;
+}
+:where(.rv) .cinema-byline {
+  font-size: clamp(15px, 1.4cqw, 19px);
+  min-width: 0;
+  color: #e6effc;
+  font-weight: 560;
+}
+:where(.rv) .cinema-byline .ico {
+  color: var(--foam);
+}
+:where(.rv) .cinema-byline span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.rv) .cinema-top .skip-film {
+  white-space: nowrap;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+:where(.rv) .cinema-wall .icon-only {
+  width: 44px;
+  height: 44px;
+}
+:where(.rv) .cinema-wall .icon-only:hover {
+  background: #cde8ff15;
+}
+:where(.rv) .cinema-center {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto 80px;
+  align-content: center;
+  align-items: center;
+  padding: 22px 0 12px;
+}
+:where(.rv) .cinema-date {
+  color: var(--foam);
+  font-size: clamp(14px, 1.37cqw, 19px);
+  font-weight: 540;
+  line-height: 1.4;
+  letter-spacing: 0;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+:where(.rv) .cinema-date span:first-child {
+  font-size: 13px;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 600;
+  letter-spacing: 0.075em;
+  font-variant-numeric: tabular-nums;
+}
+:where(.rv) .cinema-date .project:first-child {
+  color: #ffcf8c;
+}
+:where(.rv) .caption {
+  text-align: left;
+  max-width: 1250px;
+  width: 100%;
+  margin: auto;
+  overflow-wrap: anywhere;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+:where(.rv) .caption h2 {
+  font-size: clamp(44px, min(7.5cqw, 9vh), 98px);
+  line-height: 1.04;
+  margin: 0.22em 0 0.12em;
+  font-weight: 410;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+:where(.rv) .caption h2.long {
+  font-size: clamp(38px, min(5.7cqw, 7.6vh), 76px);
+}
+:where(.rv) .cinema-position {
+  color: #e1efff;
+  font-size: clamp(20px, 2.15cqw, 29px);
+  line-height: 1.3;
+  text-wrap: balance;
+  letter-spacing: -0.026em;
+}
+:where(.rv) .cinema-scene {
+  position: relative;
+  margin-top: 14px;
+}
+:where(.rv) .cinema-scene .plot.full {
+  height: clamp(220px, 35vh, 525px);
+  margin: 0;
+}
+:where(.rv) .cinema-track {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 2.7%, black 97.3%, transparent);
+}
+:where(.rv) .cinema-track .tick {
+  font-size: clamp(13px, 1.25cqw, 18px);
+}
+:where(.rv) .cinema-track .peak {
+  pointer-events: none;
+  max-width: 47%;
+  cursor: default;
+}
+:where(.rv) .cinema-track .tick,
+:where(.rv) .cinema-scene .tick {
+  color: #c4daf4;
+}
+:where(.rv) .context-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 22px;
+  color: #d5e8fd;
+  font-size: clamp(15px, 1.32cqw, 20px);
+  padding: 6px 0;
+  min-height: 52px;
+}
+:where(.rv) .context-line > span {
+  grid-column: 2;
+  min-width: 0;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.38;
+}
+:where(.rv) .context-line button {
+  grid-column: 3;
+}
+:where(.rv) .context-line b {
+  font: 465 clamp(28px, 3.15cqw, 46px) / 1 var(--serif);
+  color: var(--foam);
+  letter-spacing: -0.026em;
+  font-variant-numeric: tabular-nums;
+  min-width: 4.6em;
+}
+:where(.rv) .context-line button {
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--foam);
+  font-weight: 540;
+}
+:where(.rv) .director {
+  flex: none;
+  padding: 0 0 max(18px, 2.7vh, env(safe-area-inset-bottom));
+}
+:where(.rv) .scrub {
+  color: var(--slate);
+  font-size: 14px;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+:where(.rv) .scrub > div {
+  flex: 1;
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+:where(.rv) .reel {
+  height: 3px;
+  width: 100%;
+  background: #a0bfde63;
+  position: relative;
+}
+:where(.rv) .reel div {
+  background: var(--foam);
+  height: 3px;
+}
+:where(.rv) .reel i {
+  position: absolute;
+  top: -2px;
+  height: 7px;
+  width: 1px;
+  background: #b7d4f7;
+}
+:where(.rv) .reel i.project {
+  background: #ffcf8c;
+}
+:where(.rv) .scrub input {
+  position: absolute;
+  inset: 0 -5px;
+  width: calc(100% + 10px);
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  margin: 0;
+}
+:where(.rv) .cinema-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+  font-size: 15px;
+}
+:where(.rv) .cinema-controls .transport {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  gap: 14px;
+}
+:where(.rv) .cinema-controls .toggle-movie {
+  height: 46px;
+  background: #e9f4ff;
+  color: #0d2d4f;
+  border-radius: 26px;
+  padding: 0 22px;
+  justify-content: center;
+  font-weight: 635;
+  min-width: 122px;
+}
+:where(.rv) .cinema-controls .toggle-movie:hover {
+  background: white;
+  color: #102742;
+}
+:where(.rv) .chapters {
+  position: relative;
+  overflow: clip;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:where(.rv) .chapters select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+:where(.rv) .chapters option {
+  color: #12243b;
+  background: #fff;
+}
+:where(.rv) .playback,
+:where(.rv) .leave-film {
+  justify-self: end;
+  min-height: 44px;
+}
+:where(.rv) .playback label {
+  color: var(--slate);
+  gap: 8px;
+}
+:where(.rv) .playback select {
+  color: white;
+  background: #123251;
+  border: 1px solid #7899b9;
+  padding: 7px;
+  min-height: 40px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+@container (max-width:1050px) {
+  :where(.rv) .timeline-controls {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+}
+@container (max-width:759px) {
+  :where(.rv) .timeline-controls {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  :where(.rv) .film-launch {
+    order: 1;
+  }
+  :where(.rv) .film-launch button:first-child {
+    padding-inline: 0 9px;
+  }
+  :where(.rv) .cinema-top {
+    min-height: 60px;
+  }
+  :where(.rv) .cinema-top > div {
+    gap: 3px;
+  }
+  :where(.rv) .cinema-top .skip-film {
+    font-size: 14px;
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  :where(.rv) .cinema-byline .ico {
+    display: none;
+  }
+  :where(.rv) .cinema-center {
+    padding-top: 10px;
+    grid-template-rows: minmax(0, 1fr) auto 108px;
+  }
+  :where(.rv) .cinema-date {
+    gap: 8px 13px;
+    font-size: 14px;
+  }
+  :where(.rv) .cinema-date span:first-child {
+    font-size: 11px;
+  }
+  :where(.rv) .caption h2 {
+    font-size: clamp(32px, 10.6cqw, 53px);
+    margin: 0.28em 0 0.2em;
+  }
+  :where(.rv) .caption h2.long {
+    font-size: clamp(29px, 9.45cqw, 46px);
+  }
+  :where(.rv) .cinema-position {
+    font-size: clamp(16px, 5.15cqw, 22px);
+  }
+  :where(.rv) .cinema-scene .plot.full {
+    height: clamp(155px, 28vh, 270px);
+  }
+  :where(.rv) .cinema-scene {
+    margin-top: 7px;
+  }
+  :where(.rv) .cinema-scene .tick {
+    font-size: 12px;
+  }
+  :where(.rv) .context-line {
+    grid-template-columns: 1fr auto;
+    gap: 3px;
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 0;
+  }
+  :where(.rv) .context-line button {
+    grid-area: 1/2;
+    margin: 0;
+  }
+  :where(.rv) .context-line > span {
+    grid-area: 2/1/3/-1;
+    -webkit-line-clamp: 1;
+  }
+  :where(.rv) .exploring .context-line > span {
+    grid-area: 1/1;
+    -webkit-line-clamp: 2;
+  }
+  :where(.rv) .cinema-controls {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    font-size: 14px;
+  }
+  :where(.rv) .cinema-controls .transport {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  :where(.rv) .cinema-controls .chapters {
+    grid-row: 2;
+  }
+  :where(.rv) .cinema-controls .playback,
+  :where(.rv) .cinema-controls .leave-film {
+    grid-row: 2;
+    gap: 6px;
+  }
+  :where(.rv) .cinema-controls .leave-film {
+    text-align: right;
+    white-space: nowrap;
+  }
+  :where(.rv) .playback label span {
+    display: none;
+  }
+  :where(.rv) .director {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  :where(.rv) .scrub {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 720px) {
+  :where(.rv) .cinema-top {
+    min-height: 50px;
+    margin: 0;
+  }
+  :where(.rv) .cinema-center {
+    grid-template-rows: minmax(0, 1fr) auto 80px;
+    padding: 5px 0;
+  }
+  :where(.rv) .cinema-position {
+    font-size: 17px;
+  }
+  :where(.rv) .cinema-scene .plot.full {
+    height: clamp(144px, 29vh, 230px);
+  }
+  :where(.rv) .director {
+    padding-bottom: 8px;
+  }
+}
+@media (max-height: 510px) and (min-width: 570px) {
+  :where(.rv) .cinema-wall {
+    --unit: 3.5vw;
+  }
+  :where(.rv) .cinema-center {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    grid-template-rows: 1fr auto;
+    gap: 8px 25px;
+  }
+  :where(.rv) .caption h2,
+  :where(.rv) .caption h2.long {
+    font-size: clamp(24px, 4.2vw, 36px);
+  }
+  :where(.rv) .cinema-position {
+    font-size: 15px;
+  }
+  :where(.rv) .cinema-scene .plot.full {
+    height: clamp(125px, 37vh, 210px);
+  }
+  :where(.rv) .context-line {
+    grid-column: 1/-1;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 44px;
+    padding: 0;
+    align-items: center;
+    gap: 14px;
+  }
+  :where(.rv) .context-line > span,
+  :where(.rv) .exploring .context-line > span {
+    grid-area: 1/2;
+    -webkit-line-clamp: 1;
+  }
+  :where(.rv) .context-line button {
+    grid-area: 1/3;
+  }
+  :where(.rv) .context-line b {
+    font-size: 23px;
+  }
+  :where(.rv) .cinema-controls {
+    display: flex;
+    justify-content: space-between;
+  }
+  :where(.rv) .cinema-controls .transport {
+    order: 1;
+    gap: 5px;
+  }
+  :where(.rv) .playback,
+  :where(.rv) .leave-film {
+    order: 2;
+  }
+  :where(.rv) .scrub > div {
+    min-height: 29px;
+  }
+}
+@media (max-height: 620px) and (max-width: 569px) {
+  :where(.rv) .cinema-center {
+    grid-template-rows: minmax(0, 1fr) auto 76px;
+  }
+  :where(.rv) .cinema-date {
+    font-size: 13px;
+  }
+  :where(.rv) .caption h2,
+  :where(.rv) .caption h2.long {
+    font-size: 27px;
+  }
+  :where(.rv) .cinema-position {
+    font-size: 15px;
+  }
+  :where(.rv) .cinema-scene .plot.full {
+    height: clamp(116px, 23vh, 144px);
+  }
+  :where(.rv) .cinema-scene {
+    margin: 0;
+  }
+  :where(.rv) .context-line {
+    font-size: 13px;
+  }
+  :where(.rv) .context-line b {
+    font-size: 23px;
+  }
+  :where(.rv) .context-line button {
+    min-height: 35px;
+  }
+  :where(.rv) .scrub > div {
+    min-height: 33px;
+  }
+}
+:where(.rv) .cinema-scene .nearby {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 18px);
+  left: 0;
+}
+:where(.rv) .cinema-scene:has(.nearby) + .context-line > span {
+  visibility: hidden;
+}
+@container (max-width:759px) {
+  :where(.rv) .cinema-scene .nearby {
+    top: calc(100% + 18px);
+  }
+}
+@media (max-height: 510px) and (min-width: 570px) {
+  :where(.rv) .cinema-scene .nearby {
+    top: 100%;
+    left: -70%;
+    right: auto;
+  }
+  :where(.rv) .cinema-scene:has(.nearby) + .context-line > span {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (max-width: 569px) {
+  :where(.rv) .cinema-center {
+    min-height: 334px;
+  }
+}

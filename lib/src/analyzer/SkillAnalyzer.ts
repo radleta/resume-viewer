@@ -55,135 +55,132 @@ export class SkillAnalyzer {
     public now: Date
   ) {}
 
-  static analyze(resume: Resume): SkillAnalyzer {
-    console.time("SkillAnalyzer.analyzeAsync");
-    try {
-      // Build the skill tree from the skills in the resume
-      if (!resume) {
-        throw new Error("Resume is required for analysis."); // Throw an error if the resume is not provided
-      }
+  // The viewer needs the same career tree without materializing a full
+  // copy of it for every year and role on every interactive document.
+  static summarize(resume: Resume, now = new Date()) {
+    if (!resume) throw new Error("Resume is required for analysis.");
 
-      const now = new Date(); // Get the current date
+    // Extract skills from the resume
+    const profileSkills = SkillOccurrenceIndex.from(
+      { source: SkillSource.SKILLS, id: "skills", endDate: now },
+      FluentIterable.from(resume.skills || [])
+    );
+    const workSkills = FluentIterable.from(resume.work || []).toMapKV(
+      (w) => w.id,
+      (w) =>
+        SkillOccurrenceIndex.from(
+          {
+            source: SkillSource.WORK,
+            id: w.id || generateRandomId("work-"),
+            startDate: w.startDate,
+            endDate: w.endDate || now,
+          },
+          FluentIterable.from(w.skills || [])
+        )
+    );
+    const skills = new SkillOccurrenceIndex()
+      .append(profileSkills.all()) // Add skills from the profile section
+      .append(workSkills.fluent().flatMap(([, occIndex]) => occIndex.all())); // Combine skills from profile and work experiences
 
-      // Extract skills from the resume
-      const profileSkills = SkillOccurrenceIndex.from(
-        { source: SkillSource.SKILLS, id: "skills", endDate: now },
-        FluentIterable.from(resume.skills || [])
-      );
-      const workSkills = FluentIterable.from(resume.work || []).toMapKV(
-        (w) => w.id,
-        (w) =>
-          SkillOccurrenceIndex.from(
-            {
-              source: SkillSource.WORK,
-              id: w.id || generateRandomId("work-"),
-              startDate: w.startDate,
-              endDate: w.endDate || now,
-            },
-            FluentIterable.from(w.skills || [])
-          )
-      );
-      const skills = new SkillOccurrenceIndex()
-        .append(profileSkills.all()) // Add skills from the profile section
-        .append(workSkills.fluent().flatMap(([, occIndex]) => occIndex.all())); // Combine skills from profile and work experiences
+    // Create a skill tree from the skills
+    const tree = SkillTree.from(skills.all()); // Create a new SkillTree instance from the skills
 
-      // Create a skill tree from the skills
-      const tree = SkillTree.from(skills.all()); // Create a new SkillTree instance from the skills
+    // Create a career summary from the occurrences
+    const career = SkillStatsIndex.from(
+      "Career",
+      tree.topLevel.fluentKeys(),
+      tree,
+      skills,
+      calculateNonOverlappingDurationInMonths
+    );
 
-      // Figure out the year buckets using both the start and end dates of the skills
-      const years = skills
-        .all()
-        .flatMap((occ) => {
-          const startYear = occ.startDate?.getFullYear() || 0; // Get the start year of the skill occurrence
-          const endYear = occ.endDate?.getFullYear() || 0; // Get the end year of the skill occurrence
-          return [startYear, endYear]; // Return an array of start and end years
-        })
-        .filter((year) => year > 0) // Filter out invalid years
-        .toSet()
-        .fluent()
-        .sort(); // Convert to a FluentSet for uniqueness
+    return { skills, workSkills, tree, career };
+  }
 
-      // Create a by year summary from the occurrences
-      const byYear = years.toMapKV(
-        (year) => year,
-        (year) =>
+  static analyze(resume: Resume, now = new Date()): SkillAnalyzer {
+    const { skills, workSkills, tree, career } = this.summarize(resume, now);
+    // Figure out the year buckets using both the start and end dates of the skills
+    const years = skills
+      .all()
+      .flatMap((occ) => {
+        const startYear = occ.startDate?.getFullYear() || 0; // Get the start year of the skill occurrence
+        const endYear = occ.endDate?.getFullYear() || 0; // Get the end year of the skill occurrence
+        return [startYear, endYear]; // Return an array of start and end years
+      })
+      .filter((year) => year > 0) // Filter out invalid years
+      .toSet()
+      .fluent()
+      .sort(); // Convert to a FluentSet for uniqueness
+
+    // Create a by year summary from the occurrences
+    const byYear = years.toMapKV(
+      (year) => year,
+      (year) =>
+        SkillStatsIndex.from(
+          year.toString(),
+          tree.topLevel.fluentKeys(),
+          tree,
+          new SkillOccurrenceIndex().append(
+            skills.all().filter((s) => withinYear(year, s))
+          ),
+          calculateNonOverlappingDurationInMonthsForYears.bind(null, [year])
+        )
+    );
+
+    // Create a cumulative by year summary from the occurrences
+    // Group all the occurrences by year and prev year so we can trick the stats to be cumulative
+    const yearCummulative = byYear
+      .fluent()
+      .sortBy(([year]) => year) // Sort the years in ascending order (important for cumulative calculation)
+      .toMapKV(
+        ([year]) => year,
+        ([year, occ]) =>
           SkillStatsIndex.from(
             year.toString(),
             tree.topLevel.fluentKeys(),
             tree,
-            new SkillOccurrenceIndex().append(
-              skills.all().filter((s) => withinYear(year, s))
+            new SkillOccurrenceIndex().append(occ.occurrences()).append(
+              // include all occurances from before this year
+              byYear
+                .fluent()
+                .filter(([y]) => y < year && y > 0)
+                .flatMap(([, prevOcc]) => prevOcc.occurrences())
             ),
-            calculateNonOverlappingDurationInMonthsForYears.bind(null, [year])
-          )
-      );
-
-      // Create a cumulative by year summary from the occurrences
-      // Group all the occurrences by year and prev year so we can trick the stats to be cumulative
-      const yearCummulative = byYear
-        .fluent()
-        .sortBy(([year]) => year) // Sort the years in ascending order (important for cumulative calculation)
-        .toMapKV(
-          ([year]) => year,
-          ([year, occ]) =>
-            SkillStatsIndex.from(
-              year.toString(),
-              tree.topLevel.fluentKeys(),
-              tree,
-              new SkillOccurrenceIndex().append(occ.occurrences()).append(
-                // include all occurances from before this year
-                byYear
-                  .fluent()
-                  .filter(([y]) => y < year && y > 0)
-                  .flatMap(([, prevOcc]) => prevOcc.occurrences())
-              ),
-              // Calculate the non-overlapping duration for the current year and the previous year
-              calculateNonOverlappingDurationInMonthsForYears.bind(
-                null,
-                byYear
-                  .fluentKeys()
-                  .filter((y) => y <= year)
-                  .toArray()
-              )
+            // Calculate the non-overlapping duration for the current year and the previous year
+            calculateNonOverlappingDurationInMonthsForYears.bind(
+              null,
+              byYear
+                .fluentKeys()
+                .filter((y) => y <= year)
+                .toArray()
             )
-        );
-
-      // Create a career summary from the occurrences
-      const career = SkillStatsIndex.from(
-        "Career",
-        tree.topLevel.fluentKeys(),
-        tree,
-        skills,
-        calculateNonOverlappingDurationInMonths
-      );
-
-      // Create a work summary from the occurrences
-      const work = workSkills.fluent().toMapKV(
-        ([id]) => id,
-        ([id, occ]) =>
-          SkillStatsIndex.from(
-            id,
-            occ.fluentKeys(),
-            tree,
-            occ,
-            calculateNonOverlappingDurationInMonths
           )
       );
 
-      // Return the resume skill stats
-      return new SkillAnalyzer(
-        resume,
-        tree,
-        skills,
-        career,
-        work,
-        byYear,
-        yearCummulative,
-        now
-      );
-    } finally {
-      console.timeEnd("SkillAnalyzer.analyzeAsync");
-    }
+    // Create a work summary from the occurrences
+    const work = workSkills.fluent().toMapKV(
+      ([id]) => id,
+      ([id, occ]) =>
+        SkillStatsIndex.from(
+          id,
+          occ.fluentKeys(),
+          tree,
+          occ,
+          calculateNonOverlappingDurationInMonths
+        )
+    );
+
+    // Return the resume skill stats
+    return new SkillAnalyzer(
+      resume,
+      tree,
+      skills,
+      career,
+      work,
+      byYear,
+      yearCummulative,
+      now
+    );
   }
 }
 
@@ -383,10 +380,10 @@ export class SkillOccurrenceIndex extends FluentMap<
     return FluentIterable.from(skills).reduce((acc, skill) => {
       const node = acc.get(skill.name); // Get the skill node from the index
       const occurrence = {
-        source,
-        startDate: skill.startDate || source.startDate, // Start date of the skill occurrence
-        endDate: skill.endDate || source.endDate, // End date of the skill occurrence
         ...skill,
+        source,
+        startDate: skill.startDate ?? source.startDate,
+        endDate: skill.endDate ?? source.endDate,
       };
       if (node) {
         // Add the occurrence to the existing node's occurrences
@@ -523,18 +520,22 @@ function calculateNonOverlappingDurationInMonths(
     end: Date
   ) => number = differenceInMonths
 ): number {
-  // Get all valid date ranges regardless of skill
-  const dateRanges = occurrences
-    .map((occ) => {
-      if (!occ.startDate || !occ.endDate) return null;
-      return { startDate: occ.startDate, endDate: occ.endDate };
-    })
-    .truthy()
-    .toArray() as { startDate: Date; endDate: Date }[];
+  return mergeSkillPeriods(occurrences).reduce(
+    (total, range) =>
+      total + calculateDifferenceInMonths(range.startDate, range.endDate),
+    0
+  );
+}
 
-  if (dateRanges.length === 0) return 0;
-
-  // Sort and merge as before
+// A category and its children can refer to the same months. Return disjoint
+// ranges so callers can inspect any point in time without summing duplicates.
+export function mergeSkillPeriods(occurrences: Iterable<Pick<SkillOccurrence, "startDate" | "endDate">>) {
+  const dateRanges: { startDate: Date; endDate: Date }[] = [];
+  for (const { startDate, endDate } of occurrences) {
+    if (startDate && endDate && startDate <= endDate)
+      dateRanges.push({ startDate, endDate });
+  }
+  if (!dateRanges.length) return [];
   dateRanges.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
   const mergedRanges = [];
   let currentRange = { ...dateRanges[0] };
@@ -553,12 +554,7 @@ function calculateNonOverlappingDurationInMonths(
   }
   mergedRanges.push(currentRange);
 
-  // Calculate total duration
-  return mergedRanges.reduce(
-    (total, range) =>
-      total + calculateDifferenceInMonths(range.startDate, range.endDate),
-    0
-  );
+  return mergedRanges;
 }
 
 // Calculate the difference in months between two dates for a specific year

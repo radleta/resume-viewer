@@ -1,8 +1,8 @@
 # Resume Viewer
 
-Read a JSON Resume, select an entry on a career timeline, follow a skill to the work where it appears and print a copy. [The public app](https://resume-viewer.richardadleta.com/) opens with an example or a file chooser. [The personal site](https://resume.richardadleta.com/) supplies a resume URL, artwork and optional editorial context.
+Read a JSON Resume, explore a career with an animated Infographic, follow the timeline in Visualizer and trace a skill to its source. [The public app](https://resume-viewer.richardadleta.com/) opens with an example or a file chooser. [The personal site](https://resume.richardadleta.com/) supplies a resume URL, artwork and optional editorial context.
 
-This branch contains the Reader redesign. The two hosted sites can be on different releases.
+Both entry points use the same application and analysis. The personal host supplies a URL and optional display settings. This branch is a local implementation. The two hosted sites can be on different releases.
 
 ## Try it locally
 
@@ -13,21 +13,30 @@ bash build.sh
 node scripts/preview.mjs ../resume
 ```
 
-Open the [public app](http://127.0.0.1:4005/) or [personal Reader](http://127.0.0.1:4006/). The preview serves the two sites from different loopback origins so it exercises real manifest requests, fonts and dynamic imports. The personal checkout is optional. Use `node scripts/preview.mjs --standalone` for the app alone. `VIEWER_PORT` and `RESUME_PORT` override the ports.
+Open the [public app](http://127.0.0.1:4005/) or [personal resume](http://127.0.0.1:4006/#resume). The preview serves the two sites from different loopback origins so it exercises real manifest requests, fonts and dynamic imports. The personal checkout is optional. Use `node scripts/preview.mjs --standalone` for the app alone. `VIEWER_PORT` and `RESUME_PORT` override the ports.
 
-For a quick walkthrough, choose **Maya Ellis**. Open the timeline, select a project, inspect its source record, then use Back. Open a skill in Connections and follow the matching entries to the timeline. Choose **Print / PDF** for highlights or a detailed history.
+Try [Infographic](http://127.0.0.1:4006/#infographic) with the personal host, or [the same data in the public app](http://127.0.0.1:4005/#example/infographic). Select an employer, play the years and compare Duration with History. Choose **Maya Ellis** for a short example with fewer dates. **Print / PDF** offers highlights or a detailed print. Hosts with file links also offer **Print / Downloads**.
 
 ## What the views mean
 
 | View | What to look for |
 | --- | --- |
-| Reader | The introduction, work history, projects and background. Expand the roles or open a single entry. |
-| Timeline | A role spans its start and end dates. Height separates overlapping curves. Diamonds mark project starts. Arrows mark continuations beyond a focused range. Undated entries remain in the list. |
-| Connections | A supplied skill or keyword leads to its matching records. A host can also label a set of selected examples. Counts refer to entries. No duration, rating or proficiency is inferred. |
+| Resume | The introduction, work history, projects and background. Expand the roles or open a single entry. |
+| Infographic | Calendar totals, an organization map, original highlights with figures, dated skill categories, a year slider and recent projects. Choose a category or a name to find supporting records. |
+| Visualizer | A role spans its start and end dates. Height separates overlapping curves. Diamonds mark project starts. Arrows mark continuations beyond a focused range. Undated entries remain in the list. |
+| Skills | Alphabetical or most matches first. A supplied skill leads to its dated experience and matching records, newest first. The host can also label a group of selected examples. |
 | Projects | Open the work, any host-provided context, the original description and supporting links. |
 | JSON | View the complete source or a formatted section. Copy original and Download JSON use the complete input, including unknown properties. |
 
-All views have visible navigation. Back, Forward and refresh work for public links. Left and right step through dated entries on the timeline. Escape closes a panel. Where the browser allows it, Alt+1 through Alt+5 select Connections, Reader, JSON, Timeline and Projects respectively. The entry list provides a keyboard alternative to selecting an arc.
+Use Back, Forward and refresh for public links. Where the browser allows it, Alt+1 through Alt+6 select Infographic, Resume, JSON, Visualizer, Projects and Skills respectively.
+
+A direct visit to **Visualizer** plays one chapter per dated role or project before settling into exploration. Use **Explore now** at any time. Reduced motion, filters and entry links open the interactive chart immediately. **Play timeline** remains available. The player supports pause, replay, speed, a chapter menu and a seek bar. Left and right step between entries. Escape closes the player. The entry list is a keyboard alternative to selecting curves and diamonds.
+
+### Reading the Infographic
+
+Work experience merges overlapping calendar months across dated jobs and excludes gaps. The organization view repeats this calculation per employer. A change of title is counted once per additional distinct title there. Highlights use the original wording in work records, one matching example per employer. Entries without dates remain readable in the other views.
+
+Skills use explicit dates where available and otherwise inherit their job dates. A category merges the periods of its keywords. The same month can contribute to different categories. Share divides a category’s months by the sum of category months. Project tags add matches only. Host-curated topics do not affect the totals. A resume with no dated skills shows an employment chart when job dates are available.
 
 ### Opening a file
 

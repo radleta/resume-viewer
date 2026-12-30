@@ -1,8 +1,10 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type MouseEvent } from 'react';
+import { hitTest, type Target } from './TargetModel';
 import { useViewerLayoutEffect } from '../ViewerHook';
 import {
   arc,
   dateRange,
+  projectLayout,
   layout,
   round,
   type ChartVariant,
@@ -26,8 +28,13 @@ interface Peak {
 export function LandscapeUI({ records, variant, selected, span, onPick }: PlotProps) {
   const plot = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1000);
+  const [near, setNear] = useState<string>();
+  const [choices, setChoices] = useState<string[]>([]);
+  const hover = useRef<string | undefined>(undefined);
+  const press = useRef<string[] | undefined>(undefined);
+  const targets: Target[] = [];
   useViewerLayoutEffect(() => {
-    const frame = plot.current?.closest('.rv');
+    const frame = plot.current?.closest('.cinema-scene') || plot.current?.closest('.rv');
     if (!frame) return;
     // A personal host can hide the mount until onReady. A zero-width
     // mount is pending layout, not a phone. Use the viewport until visible.
@@ -56,8 +63,7 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
   const paths: ReactNode[] = [],
     markers: ReactNode[] = [],
     points: Peak[] = [];
-  const dots: { cx: number; row: number }[] = [];
-  const selection: ReactNode[] = [];
+  const placeProject = projectLayout(chart);
   const colors = [
     blue,
     mini ? '#3666a5' : '#b3cafa',
@@ -68,25 +74,15 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
     const active = selected === r;
     const id = full ? r.key : undefined;
     const color = active ? accent : colors[i % 4];
-    const label = r.short + ' · ' + r.date;
+    const hovered = !!onPick && r.key === near;
     if (!r.job) {
       if (mini && !onlyProjects) return;
-      const cx = round(x(Math.max(lo, r.start)));
-      const spacing = onlyProjects ? (narrow ? 180 : 170) : 18;
-      const taken = dots.filter((p) => Math.abs(p.cx - cx) < spacing).map((p) => p.row);
-      const lanes = onlyProjects ? [0, 1, 2] : [0, 1, -1, 2, -2];
-      const row = lanes.find((v) => !taken.includes(v)) ?? lanes[dots.length % lanes.length];
-      dots.push({ cx, row });
-      const cy = mini
-        ? y - 30 - row * 17
-        : onlyProjects
-          ? y - 48 - row * (narrow ? 53 : 47)
-          : projectY + row * (narrow ? 18 : 11);
+      const { stamp, cx, cy } = placeProject(Math.max(lo, r.start));
       const ink = mini ? '#355d9b' : active ? accent : '#e0bb7c';
+      if (onPick) targets.push({ key: r.key, path: [[cx, cy]] });
       markers.push(
-        <g key={r.key} data-id={id} className="project-point">
-          <title>{label}</title>
-          <line x1={cx} y1={projectY} x2={cx} y2={cy} stroke={ink} />
+        <g key={r.key} data-id={id} data-near={hovered || undefined} className="project-point">
+          <line x1={stamp} y1={projectY} x2={cx} y2={cy} opacity=".65" stroke={ink} />
           <rect
             x={cx - (onlyProjects ? 5.5 : 3.8)}
             y={cy - (onlyProjects ? 5.5 : 3.8)}
@@ -102,12 +98,17 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
       if (active || onlyProjects) points.push({ x: cx, y: cy, r });
       return;
     }
-    const { a, b, length, left, right, h0, h1, path, cx, cy } = arc(chart, r, i, active);
-    const layers = mini ? 5 : active ? 23 : length < 75 ? 5 : 14;
-    const target = active ? selection : paths;
-    target.push(
-      <g key={r.key} data-id={id} className={'role-arc' + (active ? ' active' : '')}>
-        <title>{label}</title>
+    const { a, b, length, left, right, h0, h1, path, cx, cy, point } = arc(chart, r, i);
+    if (onPick)
+      targets.push({ key: r.key, path: Array.from({ length: 41 }, (_, j) => point(j / 40)) });
+    const layers = mini ? 5 : length < 75 ? 5 : 16;
+    paths.push(
+      <g
+        key={r.key}
+        data-id={id}
+        data-near={hovered || undefined}
+        className={'role-arc' + (active ? ' active' : '')}
+      >
         <path
           className="arc-fill"
           pointerEvents="none"
@@ -129,7 +130,14 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
             />
           );
         })}
-        <path className="arc-target" d={path(1)} stroke="transparent" strokeWidth="9" fill="none" />
+        <path
+          className="arc-target"
+          d={path(1)}
+          stroke={hovered ? '#eef9ff' : active ? accent : 'none'}
+          vectorEffect="non-scaling-stroke"
+          strokeWidth={hovered ? 3 : 1.8}
+          fill="none"
+        />
       </g>,
     );
     const cap = (xx: number, v: number, sign: number) => (
@@ -164,8 +172,10 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
       const size = Math.min(0.58 * w, ((label.length * 7.6 + 22) * w) / pxWidth);
       const cx = Math.min(w - size / 2, Math.max(size / 2, point.x)),
         cy = Math.max(
-          18,
-          (point.r.job || onlyProjects ? point.y : y - 20) - (onlyProjects && narrow ? 32 : 21),
+          narrow && !onlyProjects ? 16 : 18,
+          narrow && !onlyProjects
+            ? 16
+            : (point.r.job || onlyProjects ? point.y : y - 20) - (onlyProjects && narrow ? 32 : 21),
         );
       if (
         !active &&
@@ -211,74 +221,172 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
     }
   const smallTicks = [];
   if (full && hi - lo < 160) for (let i = Math.ceil(lo); i < hi; i++) smallTicks.push(i);
+  function candidates(e: MouseEvent<HTMLDivElement>, touch = false) {
+    const label = (e.target as Element).closest<HTMLElement>('.peak');
+    if (label?.dataset.id && !touch) return [label.dataset.id];
+    const rect = e.currentTarget.getBoundingClientRect();
+    const marks = hitTest(
+      targets,
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+      rect.width / w,
+      rect.height / h,
+      hover.current,
+      touch,
+    );
+    if (touch && label?.dataset.id) {
+      // Native touch adjustment can target a label even outside its box.
+      const box = label.getBoundingClientRect();
+      if (
+        e.clientX >= box.left &&
+        e.clientX <= box.right &&
+        e.clientY >= box.top &&
+        e.clientY <= box.bottom
+      )
+        return [label.dataset.id, ...marks.filter((m) => m !== label.dataset.id)];
+    }
+    return marks;
+  }
+  const hint = near && roles.find((r) => r.key === near);
+  const adjacent =
+    selected && choices.includes(selected.key)
+      ? roles.filter((r) => r !== selected && choices.includes(r.key))
+      : [];
   // The searchable entry list is the equivalent keyboard and screen-reader UI.
   return (
-    <div
-      ref={plot}
-      className={'plot ' + variant + (onlyProjects ? ' project-dates' : '')}
-      aria-hidden="true"
-      onClick={(e) => {
-        const key = (e.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id;
-        if (key) onPick?.(key);
-      }}
-    >
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        preserveAspectRatio="none"
-        data-domain={x.domain().join(' ')}
-        data-range={x.range().join(' ')}
+    <>
+      <div
+        ref={plot}
+        className={'plot ' + variant + (onlyProjects ? ' project-dates' : '')}
+        aria-hidden="true"
+        data-targeted={hint ? true : undefined}
+        onPointerMove={
+          onPick
+            ? (e) => {
+                if (e.pointerType === 'touch' || e.buttons) return;
+                const key = candidates(e)[0];
+                if (key !== hover.current) {
+                  hover.current = key;
+                  setNear(key);
+                }
+              }
+            : undefined
+        }
+        onPointerLeave={() => {
+          hover.current = undefined;
+          setNear(undefined);
+        }}
+        onPointerDown={
+          onPick
+            ? (e) => {
+                press.current = candidates(e, e.pointerType !== 'mouse');
+              }
+            : undefined
+        }
+        onPointerCancel={() => {
+          press.current = undefined;
+        }}
+        onClick={
+          onPick
+            ? (e) => {
+                const direct = (e.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id;
+                const hits = direct && !e.detail ? [direct] : press.current || candidates(e);
+                press.current = undefined;
+                if (hits.length) {
+                  setChoices(hits);
+                  onPick(hits[0]);
+                }
+              }
+            : undefined
+        }
       >
-        <g className="graduations" stroke={under}>
-          {ticks.map(({ year }) => (
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          preserveAspectRatio="none"
+          data-domain={x.domain().join(' ')}
+          data-range={x.range().join(' ')}
+        >
+          <g className="graduations" stroke={under}>
+            {ticks.map(({ year }) => (
+              <line
+                key={year}
+                x1={x(year)}
+                y1="25"
+                x2={x(year)}
+                y2={h - 12}
+                strokeWidth=".85"
+                opacity=".16"
+              />
+            ))}
+            {smallTicks.map((i) => (
+              <line key={'tick-' + i} x1={x(i)} x2={x(i)} y1={y - 3} y2={y + 4} opacity=".46" />
+            ))}
             <line
-              key={year}
-              x1={x(year)}
-              y1="25"
-              x2={x(year)}
-              y2={h - 12}
-              strokeWidth=".85"
-              opacity=".16"
-            />
-          ))}
-          {smallTicks.map((i) => (
-            <line key={'tick-' + i} x1={x(i)} x2={x(i)} y1={y - 3} y2={y + 4} opacity=".46" />
-          ))}
-          <line
-            className="baseline"
-            x1={gap * 0.52}
-            x2={w - gap * 0.52}
-            y1={y}
-            y2={y}
-            strokeWidth="1.1"
-            opacity=".65"
-          />
-          {full && projects && !onlyProjects && (
-            <line
+              className="baseline"
               x1={gap * 0.52}
               x2={w - gap * 0.52}
-              y1={projectY}
-              y2={projectY}
-              strokeWidth=".9"
-              opacity=".4"
-              strokeDasharray="2 5"
+              y1={y}
+              y2={y}
+              strokeWidth="1.1"
+              opacity=".65"
             />
-          )}
-        </g>
-        {paths}
-        {selection}
-        {markers}
-      </svg>
-      {!mini &&
-        ticks.map(({ year, label }) => (
-          <span
-            key={year}
-            className="tick"
-            style={{ left: (x(year) / w) * 100 + '%', top: ((y + 18) / h) * 100 + '%' }}
-          >
-            {label}
+            {full && projects && !onlyProjects && (
+              <line
+                x1={gap * 0.52}
+                x2={w - gap * 0.52}
+                y1={projectY}
+                y2={projectY}
+                strokeWidth=".9"
+                opacity=".4"
+                strokeDasharray="2 5"
+              />
+            )}
+          </g>
+          {paths}
+          {markers}
+        </svg>
+        {!mini &&
+          ticks.map(({ year, label }) => (
+            <span
+              key={year}
+              className="tick"
+              style={{ left: (x(year) / w) * 100 + '%', top: ((y + 18) / h) * 100 + '%' }}
+            >
+              {label}
+            </span>
+          ))}
+        {labels}
+        {hint && (
+          <span className="plot-hint">
+            {hint.short}
+            {hint.position ? ' · ' + hint.position : ''} · {hint.date}
           </span>
-        ))}
-      {labels}
-    </div>
+        )}
+      </div>
+      {!!adjacent.length && (
+        <label className="nearby">
+          <span aria-hidden="true">
+            {adjacent.length} more {adjacent.length === 1 ? 'entry' : 'entries'} here
+          </span>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" strokeWidth="1.5" />
+          </svg>
+          <select
+            value=""
+            aria-label="Other entries at this point"
+            onChange={(e) => onPick?.(e.currentTarget.value)}
+          >
+            <option value="" disabled>
+              Choose a nearby entry
+            </option>
+            {adjacent.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.short} · {s.position || s.date}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </>
   );
 }

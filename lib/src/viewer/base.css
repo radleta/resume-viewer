@@ -153,7 +153,7 @@
   position: sticky;
   z-index: 5;
   top: 0;
-  background: color-mix(in srgb, var(--paper) 97%, transparent);
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 :where(.rv) .bar,
@@ -177,8 +177,8 @@
 }
 :where(.rv) .bar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 22px;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: clamp(20px, 2.3cqw, 33px);
   min-height: 82px;
 }
 :where(.rv) .brand {
@@ -200,6 +200,20 @@
 :where(.rv) .bar nav {
   align-self: stretch;
   gap: clamp(18px, 2.4cqw, 39px);
+}
+@container (min-width:921px) {
+  :where(.rv) .bar nav::before {
+    content: '';
+    align-self: center;
+    height: 27px;
+    border-left: 1px solid var(--line);
+  }
+  :where(.rv) .brand {
+    max-width: 18cqw;
+  }
+  :where(.rv) .brand .product-logo {
+    white-space: normal;
+  }
 }
 :where(.rv) .bar nav a {
   font-weight: 495;
@@ -852,5 +866,47 @@
   :where(.rv) .here,
   :where(.rv) .chosen {
     outline: 3px solid Highlight;
+  }
+}
+:where(.rv) .download-group {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+:where(.rv) .download-group h3,
+:where(.rv) .print-heading {
+  font: 550 24px/1.2 var(--serif);
+}
+:where(.rv) .download-group > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+:where(.rv) .format-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 520;
+  color: var(--blue);
+}
+:where(.rv) .format-link:hover {
+  text-decoration: underline;
+}
+:where(.rv) .print-heading {
+  margin: 23px 0 9px;
+}
+:where(.rv) .original-json {
+  margin-top: 16px;
+  min-height: 44px;
+}
+@container (max-width: 560px) {
+  :where(.rv) .download-group > div {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr 1.3fr;
+    gap: 0 6px;
+  }
+  :where(.rv) .format-link {
+    font-size: 14px;
   }
 }

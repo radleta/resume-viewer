@@ -17,7 +17,7 @@ The HTML mount uses `id="resume-viewer"`. Its optional data attributes are liste
 | Attribute | Purpose |
 | --- | --- |
 | `data-json-resume-url` | Open this resume directly. Omit it to show the demo. |
-| `data-viewer-profile` | A same-origin JSON file with optional presentation settings for a supplied resume. Failure leaves a neutral Reader. |
+| `data-viewer-profile` | A same-origin JSON file with optional presentation settings for a supplied resume. If the profile is unavailable, the document opens with the default presentation. |
 | `data-example-url` | Substitute an example data endpoint, useful for an isolated local preview. |
 
 The host can listen on the mount for `viewer:ready` and `viewer:error`. Keep useful HTML visible until the first successful render. Test the initial page with scripts disabled, then block the manifest, styles, entry module, source file or a dynamic import independently.

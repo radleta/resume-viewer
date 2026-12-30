@@ -34,6 +34,7 @@ export const ViewerProfileSchema = z.object({
   introLinks: z.array(z.object({ label: text, entry: text })).optional(),
   url: address.optional(),
   pdf: address.optional(),
+  downloads: z.array(z.object({ label: text, files: z.record(text, address) })).optional(),
   full: address.optional(),
   tool: address.optional(),
   signature: text.optional(),

@@ -12,7 +12,7 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 70);
-const nameOf = (x: string | { name: string }) => (typeof x === 'string' ? x : x.name).trim();
+export const nameOf = (x: string | { name: string }) => (typeof x === 'string' ? x : x.name).trim();
 const distinct = (a: string[]) =>
   Array.from(new Map(a.filter(Boolean).map((n) => [normalize(n), n])).values());
 
@@ -155,6 +155,7 @@ export function buildResume(
   const loc = basics.location;
   return {
     source,
+    now,
     data,
     basics,
     profile,

@@ -1,6 +1,8 @@
 @import './viewer/base.css';
 @import './viewer/reader/reader.css';
 @import './viewer/explore.css';
+@import './viewer/infographic/infographic.css';
+@import './viewer/visualizer/movie.css';
 @import './viewer/open/open.css';
 @import './viewer/reader/print.css';
 

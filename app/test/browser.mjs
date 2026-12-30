@@ -44,6 +44,7 @@ try {
     const page = await browser.newPage({
       reducedMotion: 'reduce',
       viewport: { width, height: 940 },
+      hasTouch: width < 500,
       timezoneId: 'America/Los_Angeles',
     });
     page.setDefaultTimeout(6500);
@@ -126,8 +127,75 @@ try {
     await check();
     await page.keyboard.press('Escape');
     await page.locator('dialog').waitFor({ state: 'detached' });
-    await view('Connections');
+    // Reduced motion enters interactive mode. A visitor can still choose
+    // to play a particular chapter or skip straight to the finished chart.
+    assert.equal(await page.locator('.cinema').count(), 0);
+    await button('Play timeline').click();
+    const film = page.locator('.cinema[open]');
+    await film.getByRole('button', { name: 'Pause timeline' }).click();
+    await film.locator('[data-state="paused"]').waitFor();
+    await film.getByLabel('Playback speed').selectOption('0.75');
+    await button('Next entry').click();
+    assert.equal(await film.locator('.caption h2').innerText(), 'Field & Pine');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await film.locator('.caption h2').innerText(), 'North Quay Museum');
     await check();
+    await button('Explore now').click();
+    await film.locator('[data-state="explore"]').waitFor();
+    assert.equal(await film.locator('.role-arc').count(), 2);
+    assert.equal(await film.locator('.project-point').count(), 1);
+    // Exercise the actual chart surface away from the thin outer path.
+    const peak = film.locator('.role-arc[data-id*="field-pine"] .arc-target');
+    const coords = () =>
+      peak.evaluate((path) => {
+        const local = path.getPointAtLength(path.getTotalLength() / 2);
+        const point = local.matrixTransform(path.getScreenCTM());
+        return { x: point.x, y: point.y };
+      });
+    const { x, y } = await coords();
+    if (width < 500) {
+      await page.touchscreen.tap(x, y - 16);
+    } else {
+      for (const dx of [0, -1, 1, 0]) {
+        await page.mouse.move(x + dx, y - 9);
+        await film
+          .locator('.role-arc[data-id*="field-pine"][data-near]')
+          .waitFor({ state: 'attached' });
+      }
+      await page.mouse.click(x, y - 9);
+    }
+    await film.locator('.caption h2').filter({ hasText: 'Field & Pine' }).waitFor();
+    assert.deepEqual(await coords(), { x, y });
+    await check();
+    await page.keyboard.press('Escape');
+    await film.waitFor({ state: 'detached' });
+    await view('Infographic');
+    await page.locator('.infographic').waitFor();
+    assert.equal(await page.locator('.org-line').count(), 2);
+    assert.equal(await page.locator('.replay-map:visible').count(), 0);
+    assert.equal(await page.locator('.work-highlights').count(), 0);
+    await page.locator('.org-line').first().click();
+    assert.equal(await page.locator('.employer h3').innerText(), 'Field & Pine');
+    await page.locator('.map-ruler button').click();
+    assert.equal(await page.locator('.employer h3').innerText(), 'Field & Pine');
+    const year = page.getByRole('slider', { name: 'Experience through year' });
+    await year.press('Home');
+    assert.equal(await year.inputValue(), '2021');
+    assert.equal(await page.locator('.history-roles a').first().innerText(), 'Field & Pine');
+    await button('Next year').click();
+    assert.equal(await year.inputValue(), '2022');
+    await check();
+    await view('Skills');
+    await check();
+    const topics = page.locator('.skills-list a span:first-child');
+    assert.deepEqual(await topics.allTextContents(), [
+      'Exhibit design',
+      'Model making',
+      'Typography',
+      'Wayfinding',
+    ]);
+    await page.getByLabel('Sort skills').selectOption('matches');
+    assert.equal(await page.locator('.skills-list a span:last-child').last().innerText(), '0');
     await page.locator('.finder input').fill('Typography');
     await page.locator('.finder input').press('Enter');
     await page.locator('.facts h2').filter({ hasText: 'Typography' }).waitFor();
@@ -147,6 +215,12 @@ try {
     await button('Open resume').click();
     await page.getByRole('heading', { name: 'Jo Ng' }).waitFor();
     assert.equal(await page.locator('.jdate').innerText(), 'May 2014 – Present');
+    await view('Infographic');
+    await page.locator('.employer h3').waitFor();
+    assert.equal(await page.locator('.employer h3').innerText(), 'Union Studio');
+    await page.locator('.org-line').first().click();
+    assert(!/Jo|Studio|private/.test(page.url() + (await page.title())));
+    await view('Resume');
     await page.locator('.job .row-link').click();
     await page.getByText('Source record').click();
     await page.locator('.code code').waitFor();
@@ -165,7 +239,7 @@ try {
     await page.locator('.demo-hero a.primary').click();
     await page.locator('.spotlight h2').waitFor();
     assert.equal(external.length, 1);
-    await view('Reader');
+    await view('Resume');
     if (engine === 'chromium') {
       await page.evaluate(
         () =>

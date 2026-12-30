@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useViewer, useViewerLayoutEffect } from '../ViewerHook';
 import { type Topic, normalize } from '../ResumeModel';
 import { IconUI } from '../IconUI';
 import { IdentityUI, SkipUI, EmptyUI } from '../CommonUI';
 import { BadgeUI } from '../EntryUI';
+import { analyzeResume, duration, orderTopics } from '../infographic/AnalysisModel';
 import { matching, round } from '../timeline/TimelineModel';
 
 function WiresUI({ topic }: { topic: Topic }) {
@@ -19,9 +20,12 @@ function WiresUI({ topic }: { topic: Topic }) {
     const list = parent.querySelector<HTMLElement>('.skills-list')!;
     const current = list.querySelector<HTMLElement>('.on');
     if (current) {
-      if (parent.closest('.rv')!.clientWidth < 760)
-        list.scrollLeft = Math.max(0, current.offsetLeft - 17);
-      else if (
+      if (list.scrollWidth > list.clientWidth) {
+        const item = current.getBoundingClientRect();
+        const box = list.getBoundingClientRect();
+        if (item.left < box.left || item.right > box.right)
+          list.scrollLeft += item.left - box.left - 10;
+      } else if (
         current.offsetTop + current.offsetHeight > list.scrollTop + list.clientHeight ||
         current.offsetTop < list.scrollTop
       )
@@ -109,33 +113,42 @@ export default function ConnectionsUI() {
   const [search, setSearch] = useState('');
   const results = useRef<HTMLElement>(null);
   const query = normalize(search);
-  const picks = topics
-    .filter((t) => normalize(t.name).includes(query))
-    .sort((a, b) => Number(normalize(b.name) === query) - Number(normalize(a.name) === query));
+  const { skillsByTime } = useMemo(() => analyzeResume(resume), [resume]);
+  const most = route.params.order === 'matches';
+  const ordered = useMemo(() => orderTopics(topics, most), [topics, most]);
+  const picks = ordered.filter((t) => normalize(t.name).includes(query));
+  const exact = picks.find((t) => normalize(t.name) === query);
   const selected =
     topics.find((t) => t.key === route.params.topic) ||
     (!resume.local && route.params.tag ? resume.skills.get(normalize(route.params.tag)) : null) ||
-    topics[0];
+    ordered[0];
   if (!selected)
     return (
       <main className="wrap interior">
         <IdentityUI />
         <div className="page-head">
-          <h1>Skill connections</h1>
+          <h1>Skills</h1>
         </div>
         <EmptyUI
           title="No skills listed"
           note="The viewer only connects skills supplied in the resume."
         >
           <a className="primary" href={link('reader')}>
-            Return to Reader
+            Return to Resume
           </a>
         </EmptyUI>
       </main>
     );
   const list = selected.matches;
   const kind = list.some((r) => r.kind === route.params.kind) ? route.params.kind : 'all';
-  const filtered = matching(selected, kind);
+  const filtered = [...matching(selected, kind)].sort(
+    (a, b) =>
+      (b.stop ?? -1) - (a.stop ?? -1) ||
+      (b.start ?? -1) - (a.start ?? -1) ||
+      a.short.localeCompare(b.short, 'en'),
+  );
+  const usage = skillsByTime.get(selected);
+  const order = most ? 'matches' : null;
   const count = list.filter((r) => r.job).length;
   const tabs = [
     ['all', 'All', list.length],
@@ -143,7 +156,7 @@ export default function ConnectionsUI() {
     ['project', 'Projects', list.length - count],
   ] as const;
   const focus = filtered.find((r) => r.start !== null);
-  const topicLink = (t: Topic) => link('connections', { topic: t.key });
+  const topicLink = (t: Topic) => link('connections', { topic: t.key, order });
   const part = resume.local ? Object.keys(resume.source.raw).indexOf('skills') + 1 : 'skills';
   const select = () => {
     setSearch('');
@@ -164,18 +177,32 @@ export default function ConnectionsUI() {
               {resume.name} &nbsp; / &nbsp; {resume.companies}{' '}
               {resume.companies === 1 ? 'organization' : 'organizations'}
             </span>
-            <h1>Skill connections</h1>
+            <h1>Skills</h1>
           </div>
-          <p>Choose a topic to see the work behind it.</p>
+          <p>Choose a skill to see where it was used.</p>
         </div>
         <div className="map">
           <section className="topic-pane">
             <h2>
-              Explore{' '}
+              Browse{' '}
               <span className="rv-topic-count">
                 {picks.length} of {topics.length}
               </span>
             </h2>
+            <label className="topic-order">
+              Sort by
+              <select
+                aria-label="Sort skills"
+                value={most ? 'matches' : 'name'}
+                onChange={(e) => {
+                  const value = e.target.value === 'matches' ? 'matches' : null;
+                  navigate(link('connections', { order: value }));
+                }}
+              >
+                <option value="name">Name · A–Z</option>
+                <option value="matches">Most matches</option>
+              </select>
+            </label>
             <label className="finder">
               <IconUI name="search" />
               <input
@@ -187,14 +214,14 @@ export default function ConnectionsUI() {
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && picks[0]) {
-                    navigate(topicLink(picks[0]));
+                    navigate(topicLink(exact || picks[0]));
                     select();
                     results.current?.focus({ preventScroll: true });
                   }
                 }}
               />
             </label>
-            <SkipUI selector=".facts">Skip to connections</SkipUI>
+            <SkipUI selector=".facts">Skip to matches</SkipUI>
             <nav className="skills-list" aria-label="Skills and topics">
               {picks.length ? (
                 picks.map((t) => (
@@ -206,7 +233,10 @@ export default function ConnectionsUI() {
                     className={selected === t ? 'on' : ''}
                     aria-current={selected === t}
                   >
-                    <span>{t.name}</span>
+                    <span>
+                      {t.name}
+                      {t.notes && <small>Selected examples</small>}
+                    </span>
                     <span aria-label={t.matches.length + ' entries'}>{t.matches.length}</span>
                   </a>
                 ))
@@ -228,6 +258,9 @@ export default function ConnectionsUI() {
                     : 'Listed in Skills'}
               </span>
               <h2>{selected.name}</h2>
+              {usage?.periods.length ? (
+                <div className="skill-duration">{duration(usage.months)} of dated experience</div>
+              ) : null}
               <p>
                 {selected.intro ||
                   (list.length
@@ -244,6 +277,7 @@ export default function ConnectionsUI() {
                       key={id}
                       href={link('connections', {
                         topic: selected.key,
+                        order,
                         kind: id === 'all' ? null : id,
                       })}
                       className={id === kind ? 'on' : ''}
@@ -255,7 +289,7 @@ export default function ConnectionsUI() {
                 {focus && (
                   <a
                     className="trace-link"
-                    aria-label="See matching entries on the timeline"
+                    aria-label="Visualizer for matching entries"
                     href={link('timeline', {
                       topic: selected.key,
                       kind: kind === 'all' ? null : kind,
@@ -263,11 +297,12 @@ export default function ConnectionsUI() {
                     })}
                   >
                     <IconUI name="line" size={19} />
-                    <span>Timeline</span>
+                    <span>Visualizer</span>
                   </a>
                 )}
               </div>
             )}
+            {filtered.length > 1 && <p className="latest-first">Most recent first</p>}
             <div className="results">
               {filtered.map((r) => {
                 const note = selected.notes?.get(r) || r.position || r.summary;
@@ -303,8 +338,8 @@ export default function ConnectionsUI() {
                     : ''}
                   Skill matches use names listed on work or project entries, ignoring case. Each
                   entry counts once. A skill with zero matches appears in the general skills list.
-                  Dates describe the work. The viewer doesn’t estimate proficiency or time using a
-                  skill.
+                  Duration uses skill dates when supplied and otherwise the dates of the role.
+                  Overlapping months count once. Project keywords alone do not establish duration.
                 </p>
               </details>
             </div>

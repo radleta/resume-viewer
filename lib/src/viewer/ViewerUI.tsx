@@ -25,6 +25,7 @@ import { PrintUI, PrintOptionsUI } from './reader/PrintUI';
 import { WelcomeUI } from './open/WelcomeUI';
 import { sampleText } from './open/sample';
 
+const InfographicUI = lazy(() => import('./infographic/InfographicUI'));
 const TimelineUI = lazy(() => import('./timeline/TimelineUI'));
 const ConnectionsUI = lazy(() => import('./connections/ConnectionsUI'));
 const SourceUI = lazy(() => import('./source/SourceUI'));
@@ -41,6 +42,8 @@ type Dialog = 'print' | 'local' | { label: string; value: string } | null;
 
 function CurrentViewUI({ view }: { view: View }) {
   switch (view) {
+    case 'infographic':
+      return <InfographicUI />;
     case 'timeline':
       return <TimelineUI />;
     case 'connections':
@@ -157,11 +160,12 @@ function ApplicationUI({
       )
         return;
       const shortcuts: Record<string, View> = {
-        '1': 'connections',
+        '1': 'infographic',
         '2': 'reader',
         '3': 'source',
         '4': 'timeline',
         '5': 'projects',
+        '6': 'connections',
       };
       if (shortcuts[e.key]) {
         e.preventDefault();

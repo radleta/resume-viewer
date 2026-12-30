@@ -1,7 +1,7 @@
 import { useViewer } from '../ViewerHook';
 import { IconUI } from '../IconUI';
 import { BulletsUI, ExternalUI, ModalUI } from '../CommonUI';
-import { showHost, safeUrl } from '../DocumentModel';
+import { download, showHost, safeUrl } from '../DocumentModel';
 import { calendar } from '../CalendarModel';
 import { BackgroundUI } from './BackgroundUI';
 import type { Entry } from '../ResumeModel';
@@ -14,11 +14,29 @@ export function PrintOptionsUI({
   onClose: () => void;
 }) {
   const {
-    resume: { profile },
+    resume: { profile, source },
   } = useViewer();
+  const files = profile?.downloads;
   return (
-    <ModalUI compact title="Print or save a PDF" onClose={onClose}>
+    <ModalUI
+      compact
+      title={files?.length ? 'Print and downloads' : 'Print or save a PDF'}
+      onClose={onClose}
+    >
       <div className="print-dialog">
+        {files?.map(({ label, files }) => (
+          <section key={label} className="download-group">
+            <h3>{label}</h3>
+            <div>
+              {Object.entries(files).map(([name, href]) => (
+                <ExternalUI key={name} className="format-link" href={href}>
+                  {name}
+                </ExternalUI>
+              ))}
+            </div>
+          </section>
+        ))}
+        {files?.length ? <h3 className="print-heading">Print or save a PDF</h3> : null}
         <p>Choose a layout, then select your printer or Save as PDF in the print window.</p>
         <button type="button" className="print-option" onClick={() => onPrint(false)}>
           <span>Highlights</span>
@@ -30,9 +48,18 @@ export function PrintOptionsUI({
           <small>All supplied roles and projects, skills and additional background.</small>
           <IconUI name="print" />
         </button>
-        <ExternalUI href={profile?.pdf}>
-          Open the website PDF <IconUI name="go" size={15} />
-        </ExternalUI>
+        {!files?.length && (
+          <ExternalUI href={profile?.pdf}>
+            Open the website PDF <IconUI name="go" size={15} />
+          </ExternalUI>
+        )}
+        <button
+          className="text-link original-json"
+          type="button"
+          onClick={() => download(source.text)}
+        >
+          Download original JSON
+        </button>
       </div>
     </ModalUI>
   );

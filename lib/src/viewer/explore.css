@@ -66,11 +66,61 @@
 :where(.rv) .plot.poster {
   height: clamp(130px, 14cqw, 205px);
 }
-:where(.rv) .plot [data-id] {
+:where(.rv) .plot[data-targeted],
+:where(.rv) .plot .peak {
   cursor: pointer;
 }
-:where(.rv) .plot g[data-id]:hover path[fill]:not([fill='none']) {
-  opacity: 0.2;
+:where(.rv) .plot.full > svg {
+  pointer-events: none;
+}
+:where(.rv) .plot g[data-near] .arc-fill {
+  opacity: 0.14;
+}
+:where(.rv) .plot g[data-near] rect {
+  stroke: #fff;
+  stroke-width: 2;
+}
+:where(.rv) .plot-hint {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  padding: 6px 10px;
+  font-weight: 520;
+  color: #142849;
+  background: #eef6ff;
+  border-radius: 5px;
+  max-width: min(95%, 610px);
+  font-size: 14px;
+}
+:where(.rv) .nearby {
+  overflow: clip;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  position: relative;
+  min-height: 40px;
+  color: var(--foam);
+  font-size: 14px;
+  font-weight: 575;
+}
+:where(.rv) .nearby select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+:where(.rv) .nearby option {
+  color: var(--ink);
+  background: white;
+}
+:where(.rv) .nearby:focus-within {
+  outline: 2px solid var(--foam);
+  outline-offset: 3px;
 }
 :where(.rv) .plot .tick,
 :where(.rv) .plot .peak {
@@ -472,9 +522,6 @@
   :where(.rv) .wires .draw path {
     animation: rv-ink-line 0.75s var(--ease);
     stroke-dasharray: 1;
-  }
-  :where(.rv) .plot.full g[data-id] {
-    animation: rv-fade-up 0.52s var(--ease);
   }
 }
 /* Inspect one formatted section while preserving the complete original. */
@@ -986,4 +1033,38 @@
 :where(.rv) .rv-page main[tabindex='-1']:focus,
 :where(.rv) .facts[tabindex='-1']:focus {
   outline-offset: -3px;
+}
+:where(.rv) .topic-order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+:where(.rv) .topic-order select {
+  padding: 6px 8px;
+  border: 1px solid #a2bcb5;
+  background: white;
+  color: #163f46;
+  border-radius: 6px;
+  min-height: 38px;
+  cursor: pointer;
+}
+:where(.rv) .skills-list a small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0;
+  margin-top: 2px;
+}
+:where(.rv) .skill-duration {
+  font-weight: 580;
+  color: #154f55;
+  margin-top: 10px;
+}
+:where(.rv) .latest-first {
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
 }

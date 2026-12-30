@@ -250,7 +250,8 @@ export function HeaderUI() {
         <div className="actions">
           <ShareUI />
           <button type="button" className="primary small" onClick={print}>
-            <IconUI name="print" /> Print / PDF
+            <IconUI name="print" />{' '}
+            {resume.profile?.downloads?.length ? 'Print / Downloads' : 'Print / PDF'}
           </button>
         </div>
       </div>

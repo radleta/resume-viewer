@@ -31,6 +31,11 @@ const drawings = {
   fold: 'M3 19h18V5H3zm0-9h18m-11 0v9',
   upload: 'M12 16V3m5 5-5-5-5 5M3 14v7h18v-7',
   play: 'M6 3v18l14-9Z',
+  pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
+  previous: 'M5 5v14m14-14L8 12l11 7z',
+  forward: 'M19 5v14M5 5l11 7-11 7z',
+  replay: 'M3 5v6h6M3.5 11a8.6 8.6 0 1 1 2 7',
+  shrink: 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
 };
 
 export type IconName = keyof typeof drawings;

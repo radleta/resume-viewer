@@ -1,7 +1,8 @@
 export const views = {
-  reader: 'Reader',
-  timeline: 'Timeline',
-  connections: 'Connections',
+  reader: 'Resume',
+  infographic: 'Infographic',
+  timeline: 'Visualizer',
+  connections: 'Skills',
   projects: 'Projects',
   source: 'JSON',
 };
@@ -12,7 +13,8 @@ export type Params = Record<string, string | number | undefined | null>;
 const aliases: Record<string, View> = {
   visualizer: 'timeline',
   text: 'reader',
-  infographic: 'connections',
+  resume: 'reader',
+  skills: 'connections',
   json: 'source',
 };
 export function parseRoute(hash: string, personal: boolean): Route {
@@ -43,5 +45,10 @@ export function address(mode: Mode, view: View, params: Params = {}) {
   for (const [key, value] of Object.entries(params))
     if (value != null && value !== '') q.set(key, String(value));
   const query = q.toString();
-  return '#' + (mode === 'host' ? '' : mode + '/') + view + (query ? '?' + query : '');
+  return (
+    '#' +
+    (mode === 'host' ? '' : mode + '/') +
+    views[view].toLowerCase() +
+    (query ? '?' + query : '')
+  );
 }

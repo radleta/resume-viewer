@@ -101,7 +101,7 @@ function IntroductionUI() {
       {!!all.length && (
         <a className="mini-chart" href={link('timeline')}>
           <div className="mini-label">
-            <span>Explore the timeline</span>
+            <span>Open Visualizer</span>
             <span>
               {[
                 work.length && work.length + (work.length === 1 ? ' role' : ' roles'),
