@@ -6,7 +6,6 @@ on:
 
 jobs:
   build:
-    # Playwright 1.57 supports Chromium on Ubuntu 24.04.
     runs-on: ubuntu-24.04
     name: Build Project
     steps:
@@ -17,5 +16,9 @@ jobs:
           cache: "npm"
           cache-dependency-path: "**/package-lock.json"
       - run: bash build.sh
-      - run: app/node_modules/.bin/playwright-core install --with-deps chromium --only-shell
-      - run: npm --prefix app run test:browser
+      - name: Test with the runner's Chrome
+        run: |
+          export BROWSER_PATH
+          BROWSER_PATH="$(command -v google-chrome)"
+          "$BROWSER_PATH" --version
+          npm --prefix app run test:browser
