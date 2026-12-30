@@ -15,14 +15,14 @@ node scripts/preview.mjs ../resume
 
 Open the [public app](http://127.0.0.1:4005/) or [personal resume](http://127.0.0.1:4006/#resume). The preview serves the two sites from different loopback origins so it exercises real manifest requests, fonts and dynamic imports. The personal checkout is optional. Use `node scripts/preview.mjs --standalone` for the app alone. `VIEWER_PORT` and `RESUME_PORT` override the ports.
 
-Try [Infographic](http://127.0.0.1:4006/#infographic) with the personal host, or [the same data in the public app](http://127.0.0.1:4005/#example/infographic). Select an employer, play the years and compare Duration with History. Choose **Maya Ellis** for a short example with fewer dates. **Print / PDF** offers highlights or a detailed print. Hosts with file links also offer **Print / Downloads**.
+Try [Infographic](http://127.0.0.1:4006/#infographic) with the personal host, or [the same data in the public app](http://127.0.0.1:4005/#example/infographic). Try a skill combination, open one of its roles, then play the years and compare Duration with History. Choose **Maya Ellis** for a short example with fewer dates. **Print / PDF** offers highlights or a detailed print. Hosts with file links also offer **Print / Downloads**.
 
 ## What the views mean
 
 | View | What to look for |
 | --- | --- |
-| Resume | The introduction, work history, projects and background. Expand the roles or open a single entry. |
-| Infographic | Calendar totals, an organization map, original highlights with figures, dated skill categories, a year slider and recent projects. Choose a category or a name to find supporting records. |
+| Resume | The introduction, work history, projects and background. Jump to a section or organization, expand the roles or open a single entry. |
+| Infographic | A scrolling profile of work, skill combinations, reuse across organizations, recent activity, titles, projects, skill history, education and references. Available sections depend on the document. |
 | Visualizer | A role spans its start and end dates. Height separates overlapping curves. Diamonds mark project starts. Arrows mark continuations beyond a focused range. Undated entries remain in the list. |
 | Skills | Alphabetical or most matches first. A supplied skill leads to its dated experience and matching records, newest first. The host can also label a group of selected examples. |
 | Projects | Open the work, any host-provided context, the original description and supporting links. |
@@ -30,11 +30,17 @@ Try [Infographic](http://127.0.0.1:4006/#infographic) with the personal host, or
 
 Use Back, Forward and refresh for public links. Where the browser allows it, Alt+1 through Alt+6 select Infographic, Resume, JSON, Visualizer, Projects and Skills respectively.
 
-A direct visit to **Visualizer** plays one chapter per dated role or project before settling into exploration. Use **Explore now** at any time. Reduced motion, filters and entry links open the interactive chart immediately. **Play timeline** remains available. The player supports pause, replay, speed, a chapter menu and a seek bar. Left and right step between entries. Escape closes the player. The entry list is a keyboard alternative to selecting curves and diamonds.
+Resume and Infographic have a table of contents when three or more sections are available. It follows the page while you read. On a phone, open **On this page** to jump. Scrolling leaves browser history alone. An explicit jump such as `#infographic?section=growth` can be bookmarked. JSON has a section picker of its own.
+
+The first unfiltered visit to **Visualizer** for each resume opens an 8–30 second presentation at normal speed. Longer careers move quickly through early dates and slow down near the present. Overlapping entries appear on their actual dates. The captions may group related entries so the text stays readable. Every dated entry can be selected in the chapter menu or with the left and right arrows.
+
+Pause, change speed, drag the playhead or use **Explore now**. Ending the presentation or pressing Escape returns to the interactive chart with the full list below it. Return visits offer **Replay timeline**. Reloading the page starts a fresh visit. Reduced motion, filters and entry links go straight to the chart. **Explore full screen** keeps exploration open until you close it.
 
 ### Reading the Infographic
 
-Work experience merges overlapping calendar months across dated jobs and excludes gaps. The organization view repeats this calculation per employer. A change of title is counted once per additional distinct title there. Highlights use the original wording in work records, one matching example per employer. Entries without dates remain readable in the other views.
+Work experience merges overlapping calendar months across dated jobs and excludes gaps. The organization view repeats this calculation per employer. Two distinct titles at one employer can overlap. Selecting an employer reveals the records and, when supplied, a supporting highlight. Undated entries remain readable in the lists.
+
+The opening graphic gives each skill one ray, up to 320. Longer rays represent more recorded time. A combination needs two distinct terms in one role, one per category. Each role counts once toward a pairing. Choose **See the roles** to inspect the terms. Across employers counts distinct named organizations per skill. The three-year comparison ends at the most recent dated skill. A first appearance tells you when that skill first appeared in this document.
 
 Skills use explicit dates where available and otherwise inherit their job dates. A category merges the periods of its keywords. The same month can contribute to different categories. Share divides a category’s months by the sum of category months. Project tags add matches only. Host-curated topics do not affect the totals. A resume with no dated skills shows an employment chart when job dates are available.
 

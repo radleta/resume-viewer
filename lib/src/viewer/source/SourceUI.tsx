@@ -1,4 +1,5 @@
-import { useViewer } from '../ViewerHook';
+import { useRef } from 'react';
+import { useViewer, useViewerLayoutEffect } from '../ViewerHook';
 import { download } from '../DocumentModel';
 import { IconUI } from '../IconUI';
 export default function SourceUI() {
@@ -13,6 +14,28 @@ export default function SourceUI() {
   const sections = Object.keys(raw);
   const part = resume.local ? sections[Number(params.part) - 1] : params.part;
   const key = part && sections.includes(part) ? part : '';
+  const navigation = useRef<HTMLElement>(null);
+  useViewerLayoutEffect(() => {
+    const box = navigation.current,
+      item = box?.querySelector<HTMLElement>('.on');
+    if (!box || !item) return;
+    const reveal = () => {
+      if (
+        item.offsetLeft < box.scrollLeft ||
+        item.offsetLeft + item.offsetWidth > box.scrollLeft + box.clientWidth
+      )
+        box.scrollLeft = item.offsetLeft - box.clientWidth / 3;
+      if (
+        item.offsetTop < box.scrollTop ||
+        item.offsetTop + item.offsetHeight > box.scrollTop + box.clientHeight
+      )
+        box.scrollTop = item.offsetTop - box.clientHeight / 3;
+    };
+    const observer = new ResizeObserver(reveal);
+    observer.observe(box);
+    reveal();
+    return () => observer.disconnect();
+  }, [key]);
   const items = raw[key],
     i = Number(params.entry);
   const one = Array.isArray(items) && Number.isInteger(i) && i >= 0 && i < items.length;
@@ -53,7 +76,24 @@ export default function SourceUI() {
         for reading.
       </p>
       <div className="code-grid">
-        <nav aria-label="JSON sections">
+        <nav
+          ref={navigation}
+          aria-label="JSON sections"
+          onClick={(e) => {
+            if (
+              !e.altKey &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              !e.shiftKey &&
+              (e.target as Element).closest('a')
+            ) {
+              const grid = e.currentTarget.parentElement!;
+              requestAnimationFrame(() =>
+                grid.scrollIntoView({ block: 'start', behavior: 'instant' }),
+              );
+            }
+          }}
+        >
           <a href={link('source')} className={!key ? 'on' : ''} aria-current={!key}>
             Full file
           </a>
@@ -84,7 +124,7 @@ export default function SourceUI() {
               <span>{new Blob([text]).size.toLocaleString('en-US')} bytes</span>
             )}
           </div>
-          <pre key={key + i} tabIndex={0} aria-label="Scrollable JSON">
+          <pre key={key + i}>
             <code>{json}</code>
           </pre>
         </section>

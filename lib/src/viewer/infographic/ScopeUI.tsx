@@ -178,7 +178,11 @@ export function ScopeUI({
   const label = (date: Date) => months[date.getMonth()] + ' ' + date.getFullYear();
   const draw = categories.length >= 3 && categories.length <= 12;
   return (
-    <section className="scope">
+    <section
+      className="scope"
+      data-chapter="skills"
+      data-label={categories.length ? 'Skill categories' : 'Skills'}
+    >
       {!!categories.length && (
         <div className="by-category" ref={list}>
           <div className="inf-head">

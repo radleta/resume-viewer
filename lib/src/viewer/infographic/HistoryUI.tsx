@@ -105,7 +105,11 @@ export function HistoryUI({ analysis, series, selected, year, choose, seek }: Hi
   const now = (s: Series) =>
     year < s.periods[0].startDate.getFullYear() ? '—' : duration(monthsThrough(s.periods, year));
   return (
-    <section className="skill-history">
+    <section
+      className="skill-history"
+      data-chapter="growth"
+      data-label={workOnly ? 'Time at work' : 'Skills over time'}
+    >
       <div className="inf-head">
         <h2>{workOnly ? 'Time at work' : 'Skills over time'}</h2>
         {to > from && (

@@ -9,6 +9,7 @@ export const useViewerLayoutEffect = typeof window === 'undefined' ? useEffect :
 
 export interface Session {
   resume: ResumeIndex;
+  opening: { played: boolean; mark: () => void };
   route: Route;
   publisher?: Publisher;
   link: (view: View, params?: Params) => string;

@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { useViewerLayoutEffect } from '../ViewerHook';
 import { arc, layout, projectLayout, type Chart } from '../timeline/TimelineModel';
+import { hitTest, type Target } from '../timeline/TargetModel';
 import { type Frame, type Movie } from './MovieModel';
 
 // Keep the path geometry static. Only the camera, ink mask and date marker
@@ -61,7 +62,16 @@ function camera({ w, x, lo, hi, narrow }: Chart, scale: number, frame: Frame) {
   return { k, ky, tx, screen, cursor, head };
 }
 
-export function MovieTrackUI({ movie, frame }: { movie: Movie; frame: Frame }) {
+export function MovieTrackUI({
+  movie,
+  frame,
+  onPick,
+}: {
+  movie: Movie;
+  frame: Frame;
+  onPick: (key: string) => void;
+}) {
+  const pressed = useRef<string | null | undefined>(undefined);
   const plot = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(() => window.innerWidth);
   const [height, setHeight] = useState(300);
@@ -85,6 +95,7 @@ export function MovieTrackUI({ movie, frame }: { movie: Movie; frame: Frame }) {
   const { w, h, x, y, narrow, projectY, onlyProjects, gap } = chart;
   const { k, ky, tx, screen, cursor, head } = camera(chart, magnification, frame);
   const { ms, date, draw, approach, outro, settle } = frame;
+  const featured = new Set(movie.list.slice(frame.index, frame.index + frame.size));
   const uid = useId().replace(/:/g, '');
   const ink = ['#80b5ff', '#b5cffa', '#629fff', '#86caff'];
   const fade = Math.max(0, 1 - 1.32 * settle);
@@ -137,12 +148,52 @@ export function MovieTrackUI({ movie, frame }: { movie: Movie; frame: Frame }) {
       top,
       size,
       opacity,
-      current: cut.entry === frame.entry,
+      current: featured.has(cut.entry),
     });
   }
+  // Resolve at press time so a moving arc cannot get away before release.
+  // Hit test the visible parts in screen pixels, including stacked projects.
+  const targetAt = (clientX: number, clientY: number, touch: boolean) => {
+    const box = plot.current!.getBoundingClientRect();
+    const targets: Target[] = [];
+    for (const { cut, point, curve } of marks) {
+      if (cut.at > ms) continue;
+      const path: Target['path'] = [];
+      if (point) path.push([screen(point.stamp) + point.cx - point.stamp, point.cy]);
+      else if (curve) {
+        for (let j = 0; j <= 64; j++) {
+          const [px, py] = curve.point(j / 64);
+          if (px > head + 0.5) break;
+          path.push([screen(px), y + (py - y) * ky]);
+        }
+      }
+      if (path.length) targets.push({ key: cut.entry.key, path });
+    }
+    return hitTest(
+      targets,
+      clientX - box.left,
+      clientY - box.top,
+      box.width / w,
+      box.height / h,
+      undefined,
+      touch,
+    )[0];
+  };
   return (
     <div
       className="plot full cinema-track"
+      onPointerDown={(e) => {
+        pressed.current = targetAt(e.clientX, e.clientY, e.pointerType !== 'mouse') ?? null;
+      }}
+      onPointerCancel={() => {
+        pressed.current = undefined;
+      }}
+      onClick={(e) => {
+        const key =
+          pressed.current === undefined ? targetAt(e.clientX, e.clientY, false) : pressed.current;
+        pressed.current = undefined;
+        if (key) onPick(key);
+      }}
       ref={plot}
       aria-hidden="true"
       data-date={date.toFixed(4)}
@@ -209,7 +260,7 @@ export function MovieTrackUI({ movie, frame }: { movie: Movie; frame: Frame }) {
         >
           {marks.map(({ cut, paths }, i) => {
             if (!paths || ms < cut.at) return null;
-            const active = cut.entry === frame.entry;
+            const active = featured.has(cut.entry);
             return (
               <g
                 key={cut.entry.key}
@@ -224,13 +275,13 @@ export function MovieTrackUI({ movie, frame }: { movie: Movie; frame: Frame }) {
         </g>
         {marks.map(({ cut, curve, point }) => {
           if (ms < cut.at) return null;
-          const active = cut.entry === frame.entry;
+          const active = featured.has(cut.entry);
           const opacity = active && !outro ? draw : 1;
           if (point) {
             const cx = screen(point.stamp) + (point.cx - point.stamp),
               cy = point.cy;
             return (
-              <g key={cut.entry.key} opacity={opacity}>
+              <g key={cut.entry.key} data-point={cut.entry.key} opacity={opacity}>
                 <line x1={screen(point.stamp)} y1={projectY} x2={cx} y2={cy} stroke="#e9c387" />
                 <g transform={`translate(${cx} ${cy}) scale(${unitX} ${unitY})`}>
                   <rect

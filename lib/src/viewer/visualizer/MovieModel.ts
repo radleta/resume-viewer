@@ -18,11 +18,96 @@ function chapterSkills({ item, tags, start, stop }: Dated) {
   }
   return tags.map((tag) => ({ tag, spans: bounds.get(normalize(tag)) }));
 }
-export const openingMs = 2300;
-const pullbackMs = 3500;
+// Map one continuously moving playhead onto calendar dates. For long careers
+// the last six years get the largest share of the running time. Shorter spans
+// blend toward an even pace. Hermite interpolation keeps velocity continuous
+// at the boundaries, even where several jobs start on the same day.
+function calendarClock(start: number, end: number, duration: number) {
+  const years = end - start;
+  if (!years) return { dateAt: () => start, timeAt: () => 0 };
+  const strength = clamp((years - 6) / 16);
+  const yearsAt = [start, end - 16, end - 6, end].filter((y, i) => i === 0 || y > start);
+  const weights = [0];
+  for (let i = 1; i < yearsAt.length; i++) {
+    const age = end - yearsAt[i];
+    const pace = age >= 16 ? 0.5 : age >= 6 ? 0.6 : 13 / 6;
+    weights.push(weights[i - 1] + (yearsAt[i] - yearsAt[i - 1]) * (1 + strength * (pace - 1)));
+  }
+  const times = weights.map((w) => (duration * w) / weights[weights.length - 1]);
+  const rates = times.slice(1).map((t, i) => (yearsAt[i + 1] - yearsAt[i]) / (t - times[i]));
+  const derivative = times.map((_, i) => {
+    if (!i) return rates[0] * (rates.length === 1 ? 1.18 : 1);
+    if (i === rates.length) return rates[i - 1] * (rates.length === 1 ? 0.82 : 0.92);
+    return 2 / (1 / rates[i - 1] + 1 / rates[i]);
+  });
+  const dateAt = (ms: number) => {
+    if (ms <= 0) return start;
+    if (ms >= duration) return end;
+    const i = times.findIndex((t) => ms < t) - 1;
+    const dt = times[i + 1] - times[i],
+      t = (ms - times[i]) / dt;
+    return (
+      yearsAt[i] +
+      (yearsAt[i + 1] - yearsAt[i]) * t * t * (3 - 2 * t) +
+      dt * t * (1 - t) * ((1 - t) * derivative[i] - t * derivative[i + 1])
+    );
+  };
+  function timeAt(date: number) {
+    if (date <= start) return 0;
+    if (date >= end) return duration;
+    let a = 0,
+      b = duration;
+    for (let i = 0; i < 36; i++) {
+      const m = (a + b) / 2;
+      if (dateAt(m) < date) a = m;
+      else b = m;
+    }
+    return b;
+  }
+  return { dateAt, timeAt };
+}
 
-// Time advances on one calendar for all roles, including concurrent jobs.
-// Allow a minimum reading interval for each entry, even for same-day starts.
+export const landingMs = 560;
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+
+// Keep an addressable chapter for every record. Caption changes run on a
+// separate clock so closely spaced or simultaneous starts never flash by.
+function captions(chapters: Chapter[], duration: number) {
+  const groups: { at: number; index: number; size: number }[] = [];
+  for (let i = 0; i < chapters.length; ) {
+    const { entry, at } = chapters[i];
+    let j = i + 1;
+    while (j < chapters.length) {
+      const a = chapters[j - 1].entry,
+        b = chapters[j].entry;
+      const sameCompany =
+        a.job && b.job && normalize(a.name) === normalize(b.name) && b.start <= a.stop + 0.15;
+      const closeProjects = !a.job && !b.job && b.start - entry.start <= 0.55;
+      if (!sameCompany && !closeProjects) break;
+      j++;
+    }
+    groups.push({ at, index: i, size: j - i });
+    i = j;
+  }
+  const beats: typeof groups = [];
+  for (let i = 0; i < groups.length; i++) {
+    const g = groups[i],
+      last = beats[beats.length - 1];
+    if (last && (g.at - last.at < 1690 || duration - g.at < 1580)) continue;
+    // When starts cluster, give a sustained role precedence over a short
+    // assignment. Its caption still waits for the true start date.
+    const next = groups[i + 1];
+    if (last && next && next.at - g.at < 660 && duration - next.at >= 1580) {
+      const a = chapters[g.index].entry,
+        b = chapters[next.index].entry;
+      if (b.job && (!a.job || next.size > g.size || b.stop - b.start > a.stop - a.start + 0.5))
+        continue;
+    }
+    beats.push(g);
+  }
+  return beats;
+}
+
 export function makeMovie(entries: Dated[]) {
   const list = [...entries].sort(
     (a, b) =>
@@ -31,85 +116,92 @@ export function makeMovie(entries: Dated[]) {
   const span = dateRange(list);
   const start = list[0]?.start ?? 0;
   const end = list.reduce((last, r) => Math.max(last, r.stop), start);
-  let clock = openingMs;
-  const chapters = list.map((entry, i) => {
-    const at = clock;
-    const next = list[i + 1]?.start ?? end;
-    const words = entry.short.length + entry.position.length;
-    const reading = (entry.job ? 3300 : 2400) + Math.min(1200, Math.max(0, words - 32) * 26);
-    const length = reading + Math.round(Math.min(2200, (next - entry.start) * 420));
-    clock += length;
-    return { entry, at, length, next, skills: chapterSkills(entry) };
-  });
+  const starts = new Set(list.map((r) => Math.floor(r.start * 12 + 1e-8))).size;
+  const total =
+    Math.min(30, Math.max(8, Math.ceil(7 + 0.55 * (end - start) + Math.sqrt(starts)))) * 1000;
+  const pullback = total - Math.min(2000, total * 0.16);
+  const { dateAt, timeAt } = calendarClock(start, end, pullback);
+  const chapters = list.map((entry) => ({
+    entry,
+    at: timeAt(entry.start),
+    skills: chapterSkills(entry),
+  }));
+  const beats = captions(chapters, pullback);
   return {
     list,
     chapters,
+    beats,
     start,
     end,
     span,
-    pullback: clock,
-    total: clock + pullbackMs,
+    pullback,
+    total,
+    dateAt,
+    timeAt,
     jobs: list.filter((r) => r.job).length,
   };
 }
 export type Movie = ReturnType<typeof makeMovie>;
-const find = bisector((c: Chapter) => c.at).right;
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
-export function movieFrame(movie: Movie, elapsed: number) {
+const find = bisector((c: { at: number }) => c.at).right;
+export function movieFrame(movie: Movie, elapsed: number, manual?: number) {
   const ms = Math.max(0, Math.min(elapsed, movie.total));
-  const intro = ms < openingMs;
-  const outro = ms >= movie.pullback;
-  const index = Math.max(0, find(movie.chapters, ms) - 1);
+  const beat = Math.max(0, find(movie.beats, ms) - 1);
+  const selected = movie.beats[beat];
+  const index = manual ?? selected.index;
   const chapter = movie.chapters[index];
-  const { entry, at, length, next } = chapter;
-  const t = clamp((ms - at) / length);
-  const reveal = easeCubicInOut(clamp((t - 0.08) / 0.87));
-  const date = entry.start + (next - entry.start) * reveal;
-  const draw = easeQuadOut(clamp((ms - at) / 620));
-  const approach = easeCubicInOut(clamp((ms - 190) / (openingMs + 310)));
-  const settle = easeCubicInOut(clamp((ms - movie.pullback) / pullbackMs));
-  const titleOpacity = intro
-    ? clamp(ms / 560) * clamp((openingMs - ms) / 430)
-    : outro
-      ? clamp((ms - movie.pullback) / 680)
-      : Math.min(draw, clamp((1 - t) * 8));
+  const date = movie.dateAt(ms);
+  const outro = ms >= movie.pullback && manual === undefined;
+  const approach = easeQuadOut(clamp(ms / 800));
+  const settle = easeCubicInOut(
+    clamp((ms - movie.pullback) / (movie.total - movie.pullback - landingMs)),
+  );
+  const next = movie.beats[beat + 1]?.at ?? movie.pullback;
+  const titleOpacity = outro
+    ? clamp((ms - movie.pullback) / 440) * (1 - clamp((settle - 0.45) / 0.5))
+    : Math.min(beat === 0 ? 1 : clamp((ms - selected.at) / 230), clamp((next - ms) / 210));
   return {
     ms,
-    intro,
     outro,
     index,
-    entry,
+    entry: chapter.entry,
     date,
-    draw,
     approach,
     settle,
     titleOpacity,
-    zoom: approach * (1 - settle),
+    draw: manual !== undefined ? 1 : easeQuadOut(clamp((ms - chapter.at) / 340)),
+    zoom: (0.88 + 0.12 * approach) * (1 - settle),
     finished: ms >= movie.total,
+    size: manual === undefined ? selected.size : 1,
   };
 }
 export type Frame = ReturnType<typeof movieFrame>;
 
-// Caption the date actually on screen, including gaps and concurrent roles.
-// Skills with their own dates must not appear before their first use.
+// Captions refer to the named role or group. The secondary line describes
+// what else was underway at the actual playhead date, including overlaps.
 export function movieContext(movie: Movie, frame: Frame) {
-  const { entry, intro, outro, index, date } = frame;
-  if (intro || outro)
+  const { entry, outro, index, date } = frame;
+  if (outro)
     return [
       movie.jobs ? 'Arcs show roles' : '',
       movie.jobs < movie.list.length ? 'Diamonds mark projects' : '',
     ]
       .filter(Boolean)
       .join(' · ');
-  const active = movie.list.slice(0, index).filter((r) => r.job && r.stop >= date);
-  if (active.length) {
+  const active = movie.list.filter(
+    (r) =>
+      r !== entry &&
+      r.job &&
+      r.start <= date &&
+      r.stop >= date &&
+      (!entry.job || normalize(r.name) !== normalize(entry.name)),
+  );
+  if (active.length)
     return (
       (date > entry.stop ? 'Active · ' : 'Also active · ') +
-      [...new Set(active.map((r) => r.short))].join(' · ')
+      [...new Set(active.map((r) => r.short))].slice(0, 3).join(' · ')
     );
-  }
   if (date > entry.stop) {
-    const next = movie.list[index + 1];
+    const next = movie.list.find((r) => r.start > date);
     return next ? 'Next · ' + next.short : '';
   }
   return movie.chapters[index].skills
@@ -118,7 +210,6 @@ export function movieContext(movie: Movie, frame: Frame) {
     .map((s) => s.tag)
     .join(' · ');
 }
-
 export function monthLabel(at: number) {
   const year = Math.floor(at);
   return months[Math.min(11, Math.floor((at - year) * 12 + 1e-8))] + ' ' + year;

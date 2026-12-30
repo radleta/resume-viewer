@@ -616,3 +616,27 @@
     min-height: 334px;
   }
 }
+:where(.rv) .night {
+  position: relative;
+}
+:where(.rv) .night h1[tabindex='-1']:focus {
+  outline: none;
+}
+:where(.rv) .landing-sky {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: inherit;
+  opacity: 0;
+  z-index: 12;
+}
+:where(.rv) .night.arriving .landing-sky {
+  display: block;
+}
+:where(.rv) .night.arriving .chart .plot {
+  z-index: 13;
+}
+:where(.rv) .cinema-track {
+  cursor: crosshair;
+}

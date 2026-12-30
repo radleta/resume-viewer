@@ -1,23 +1,23 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
-import { scaleLinear } from 'd3';
-import { useViewer, useViewerLayoutEffect } from '../ViewerHook';
+import { useMemo, useState } from 'react';
+import { useViewer } from '../ViewerHook';
 import { IconUI } from '../IconUI';
-import { type Entry } from '../ResumeModel';
+import { type Entry, isDated } from '../ResumeModel';
 import { duration } from './AnalysisModel';
-import { organizations } from './OrganizationModel';
+import { workHighlights } from './HighlightsModel';
+import type { Insights } from './InsightsModel';
 
 function sentence(s: string) {
   const first = s.trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/)[0];
   return first.length > 200 ? first.slice(0, 194).replace(/\s+\S*$/, '') + '…' : first;
 }
 
-type Company = ReturnType<typeof organizations>[number];
-function EmployerUI({ org }: { org: Company }) {
+function EmployerUI({ org }: { org: Insights['employers'][number] }) {
   const { detail, link } = useViewer();
   const last = org.roles.find((r) => r.open) || org.roles[org.roles.length - 1];
+  const highlight = workHighlights(org.roles)[0];
   const lead = last.role?.proof || last.item.highlights?.find((s) => s.trim()) || last.summary;
   return (
-    <div key={org.key} className="employer" aria-live="polite">
+    <div className="employer" aria-live="polite">
       <span className="kicker">
         {org.current ? 'Current organization' : 'Time at the organization'}
       </span>
@@ -35,200 +35,129 @@ function EmployerUI({ org }: { org: Company }) {
           </a>
         ))}
       </div>
-      {lead && <p className="proof-line">{sentence(lead)}</p>}
-      <a className="source-action" href={link('timeline', { item: last.key, range: 'focus' })}>
+      {highlight ? (
+        <a className="proof-line" href={detail(highlight.entry)}>
+          {highlight.line}
+        </a>
+      ) : (
+        lead && <p className="proof-line">{sentence(lead)}</p>
+      )}
+      <a className="text-link" href={link('timeline', { item: last.key, range: 'focus' })}>
         Focus in Visualizer <IconUI name="next" size={16} />
       </a>
     </div>
   );
 }
 
-export function OverviewUI() {
-  const { resume, link, route, update, navigate } = useViewer();
-  const all = useMemo(() => organizations(resume), [resume]);
-  const [expanded, setExpanded] = useState(false);
-  const [order, setOrder] = useState(false);
-  const [run, setRun] = useState(0);
-  const detail = useRef<HTMLDivElement>(null);
-  const rows = useRef<HTMLDivElement>(null);
-  const before = useRef<Map<string, number>>(new Map());
-  const sort = () => {
-    const nodes = rows.current?.querySelectorAll<HTMLElement>('.org-line') || [];
-    before.current = new Map([...nodes].map((n) => [n.dataset.org!, n.offsetTop]));
-    setOrder((v) => !v);
-  };
-  useViewerLayoutEffect(() => {
-    if (!before.current.size || !rows.current) return;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const node of rows.current.querySelectorAll<HTMLElement>('.org-line')) {
-        const diff = (before.current.get(node.dataset.org!) ?? node.offsetTop) - node.offsetTop;
-        if (diff)
-          node.animate?.(
-            [{ transform: 'translateY(' + diff + 'px)' }, { transform: 'translateY(0)' }],
-            { duration: 520, easing: 'cubic-bezier(.24,.78,.32,1)' },
-          );
-      }
-    }
-    before.current.clear();
-  }, [order]);
-  if (!all.length) return null;
-  const chosen =
-    all[Number.parseInt(route.params.org, 10)] ||
-    [...all].reverse().find((o) => o.current) ||
-    all[all.length - 1];
-  const ordered = order ? [...all].sort((a, b) => b.months - a.months || a.start - b.start) : all;
-  const showing = expanded || ordered.length <= 16 ? ordered : ordered.slice(0, 16);
-  if (!showing.includes(chosen)) showing[showing.length - 1] = chosen;
-  const start = Math.floor(all[0].start);
-  const last = all.reduce((v, o) => Math.max(v, o.end), start);
-  const end = Math.floor(last) + 1;
-  const x = scaleLinear().domain([start, end]).range([0, 100]);
-  const years = Array.from(
-    new Set([
-      start,
-      ...x.ticks(6).filter((n) => Number.isInteger(n) && x(n) > 11 && x(n) < 85),
-      Math.floor(last),
-    ]),
+export function OverviewUI({ info }: { info: Insights }) {
+  const { resume, link, route, update, navigate, detail } = useViewer();
+  const [byTime, setByTime] = useState(false);
+  const { employers, multiple } = info;
+  const single = !multiple.length;
+  const showTime = single || byTime;
+  const sorted = useMemo(
+    () =>
+      [...employers].sort(
+        (a, b) =>
+          (showTime ? b.months - a.months : b.titles - a.titles) ||
+          b.end - a.end ||
+          a.name.localeCompare(b.name, 'en'),
+      ),
+    [employers, showTime],
   );
-  const compact = years.filter(
-    (_, i) => i === 0 || i === years.length - 1 || i === Math.floor(years.length / 2),
-  );
-  const pick = (o: Company) => {
-    navigate(update({ org: all.indexOf(o) }), true);
-    const info = detail.current;
-    if (info && (info.closest('.rv')?.clientWidth || 0) < 960) {
-      requestAnimationFrame(() => {
-        info.scrollIntoView({ block: 'nearest' });
-        info.focus({ preventScroll: true });
-      });
-    }
-  };
-  const ticks = (axis: number[]) =>
-    axis.map((y) => (
-      <span key={y} style={{ left: x(y) + '%' }}>
-        {y}
-      </span>
-    ));
+  if (!resume.work.length) return null;
+  const choice = employers[Number(route.params.org)] || multiple[0] || sorted[0];
+  const select = (i: number) => navigate(update({ org: i, section: 'organizations' }), true);
   return (
-    <section className="career-map">
+    <section className="career-places" data-chapter="organizations" data-label="Roles &amp; titles">
       <div className="inf-head">
-        <h2>Career map</h2>
-        <div>
-          <button
-            type="button"
-            className="replay-map"
-            aria-label="Replay career map"
-            title="Replay career map"
-            onClick={() => setRun((n) => n + 1)}
-          >
-            <IconUI name="replay" size={19} />
-          </button>
-          <a className="watch-roles" href={link('timeline')}>
-            <IconUI name="play" size={16} /> Watch timeline
+        <h2>{single ? 'Roles & organizations' : 'Different titles, same employer'}</h2>
+        {resume.all.some((r) => r.job) && (
+          <a href={link('timeline')} className="text-link">
+            Open Visualizer <IconUI name="next" size={16} />
           </a>
-        </div>
+        )}
       </div>
-      <div className="map-grid">
-        <div>
-          <div className="map-ruler">
-            <button
-              type="button"
-              onClick={sort}
-              aria-label={
-                order ? 'By tenure, change to first role' : 'By first role, change to tenure'
-              }
-            >
-              {order ? 'By tenure' : 'By first role'}
-              <svg
-                aria-hidden="true"
-                width="15"
-                height="16"
-                viewBox="0 0 16 16"
-                stroke="currentColor"
-                fill="none"
-                strokeWidth="1.4"
-              >
-                <path d="M4.5 14V2m-3 3 3-3 3 3m4-3v12m-3-3 3 3 3-3" />
-              </svg>
-            </button>
-            <div className="wide-years">{ticks(years)}</div>
-            <div className="small-years">{ticks(compact)}</div>
-          </div>
-          <div className="map-lines" ref={rows} key={run}>
-            <div className="map-sweep" aria-hidden="true">
-              <span />
-            </div>
-            {showing.map((org) => (
-              <button
-                key={org.key}
-                type="button"
-                className="org-line"
-                data-org={all.indexOf(org)}
-                aria-pressed={org === chosen}
-                onClick={() => pick(org)}
-                aria-label={
-                  org.name +
-                  ', ' +
-                  duration(org.months) +
-                  ', ' +
-                  org.roles.length +
-                  (org.roles.length === 1 ? ' role' : ' roles')
-                }
-              >
-                <span className="org-name">{org.name}</span>
-                <span
-                  className="org-scale"
-                  aria-hidden="true"
-                  style={{ height: org.lanes * 10 + 6 }}
+      {choice ? (
+        <div className="org-columns">
+          <div>
+            {multiple.length > 0 && (
+              <p>
+                At {multiple.length} {multiple.length === 1 ? 'organization' : 'organizations'}, the
+                resume lists more than one job title.
+              </p>
+            )}
+            {!single && (
+              <div className="segment">
+                <button
+                  type="button"
+                  aria-pressed={!byTime}
+                  className={!byTime ? 'chosen' : ''}
+                  onClick={() => setByTime(false)}
                 >
-                  {years.map((y) => (
-                    <i
-                      className={'guide-line' + (compact.includes(y) ? ' major' : '')}
-                      key={y}
-                      style={{ left: x(y) + '%' }}
-                    />
-                  ))}
-                  {org.bars.map(({ entry, lane, end }) => {
-                    const width = Math.max(0.2, x(end) - x(entry.start));
-                    return (
-                      <i
-                        key={entry.key}
-                        className={'org-bar' + (entry.open ? ' current' : '')}
-                        style={
-                          {
-                            '--delay': x(entry.start) * 34 + 'ms',
-                            '--draw': Math.max(90, width * 34) + 'ms',
-                            top: lane * 10 + 3,
-                            left: Math.min(99.5, x(entry.start)) + '%',
-                            width: width + '%',
-                          } as CSSProperties
-                        }
-                      />
-                    );
-                  })}
-                </span>
+                  Titles
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={byTime}
+                  className={byTime ? 'chosen' : ''}
+                  onClick={() => setByTime(true)}
+                >
+                  Time
+                </button>
+              </div>
+            )}
+            {sorted.slice(0, 5).map((org) => (
+              <button
+                className="org-choice"
+                type="button"
+                key={org.key}
+                aria-pressed={choice === org}
+                onClick={() => select(employers.indexOf(org))}
+              >
+                <span>{org.name}</span>
+                <b>
+                  {showTime
+                    ? duration(org.months)
+                    : org.titles + ' ' + (org.titles === 1 ? 'title' : 'titles')}
+                </b>
+                <IconUI name="caret" size={16} />
               </button>
             ))}
+            {sorted.length > 5 && (
+              <label>
+                Choose any organization
+                <select
+                  value={employers.indexOf(choice)}
+                  onChange={(e) => select(Number(e.target.value))}
+                >
+                  {employers.map((org, i) => (
+                    <option key={org.key} value={i}>
+                      {org.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
-          {all.length > 16 && (
-            <button type="button" className="all-companies" onClick={() => setExpanded((v) => !v)}>
-              {expanded ? 'Show fewer' : 'Show all ' + all.length + ' organizations'}
-            </button>
-          )}
+          <EmployerUI key={choice.key} org={choice} />
         </div>
-        <div className="org-inspect" ref={detail} tabIndex={-1}>
-          <EmployerUI org={chosen} />
-          <button
-            className="back-org"
-            type="button"
-            onClick={() =>
-              rows.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
-            }
-          >
-            Back to map
-          </button>
+      ) : (
+        <div className="role-path">
+          {resume.work.slice(0, 4).map((r) => (
+            <a key={r.key} href={detail(r)}>
+              {r.name}
+              <b>{r.position}</b>
+              <IconUI name="caret" />
+            </a>
+          ))}
         </div>
-      </div>
+      )}
+      {employers.reduce((n, org) => n + org.roles.length, 0) < resume.work.length && (
+        <a className="text-link" href={link('reader', { section: 'experience' })}>
+          See all roles, including incomplete records <IconUI name="next" size={16} />
+        </a>
+      )}
     </section>
   );
 }
@@ -250,21 +179,33 @@ function RecentUI({ entry }: { entry: Entry }) {
 
 export function WorkSamplesUI() {
   const { resume, link } = useViewer();
-  const projects = resume.all
-    .filter((r) => !r.job)
-    .reverse()
-    .slice(0, 3);
-  if (!resume.projects.length) return null;
+  const { projects } = resume;
+  if (!projects.length) return null;
+  const dated = projects.filter(isDated).sort((a, b) => b.start - a.start);
+  const years = new Set(dated.map((p) => Math.floor(p.start))).size;
+  const samples = [...dated, ...projects.filter((p) => !isDated(p))].slice(0, 3);
   return (
-    <section className="recent-output">
+    <section className="recent-output" data-chapter="projects" data-label="Projects">
       <div className="inf-head">
-        <h2>{projects.length ? 'Recent projects' : 'Projects'}</h2>
+        <h2>{dated.length >= samples.length ? 'Recent projects' : 'Projects'}</h2>
         <a className="text-link" href={link('projects')}>
           All projects <IconUI name="next" size={16} />
         </a>
       </div>
+      {years > 1 && (
+        <p>
+          {dated.length} projects have start dates across {years} different years.
+          {projects.length > dated.length && (
+            <>
+              {' '}
+              Another {projects.length - dated.length}{' '}
+              {projects.length - dated.length === 1 ? 'has' : 'have'} no start date.
+            </>
+          )}
+        </p>
+      )}
       <div className="sample-grid">
-        {(projects.length ? projects : resume.projects.slice(0, 3)).map((r) => (
+        {samples.map((r) => (
           <RecentUI key={r.key} entry={r} />
         ))}
       </div>

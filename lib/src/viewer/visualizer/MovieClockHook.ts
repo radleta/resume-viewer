@@ -4,12 +4,14 @@ import { movieFrame, type Movie } from './MovieModel';
 
 export function useMovieClock(movie: Movie, play: boolean) {
   const [ms, setMs] = useState(play ? 0 : movie.total);
+  const [manual, setManual] = useState<number>();
   const [running, setRunning] = useState(play);
   const [rate, setRate] = useState(1);
   const [revision, restart] = useState(0);
   const [visible, setVisible] = useState(!document.hidden);
   const position = useRef(ms);
-  const seek = (value: number, resume = false) => {
+  const seek = (value: number, resume = false, chapter?: number) => {
+    setManual(chapter);
     position.current = value;
     setMs(value);
     setRunning(resume && value < movie.total);
@@ -43,11 +45,15 @@ export function useMovieClock(movie: Movie, play: boolean) {
     return () => clock.stop();
   }, [movie, rate, running, visible, revision]);
   return {
-    frame: movieFrame(movie, ms),
+    frame: movieFrame(movie, ms, manual),
     seek,
     running,
     rate,
     setRate,
-    toggle: () => (ms >= movie.total ? seek(0, true) : setRunning((b) => !b)),
+    toggle: () => {
+      if (ms >= movie.total) seek(0, true);
+      else if (running) setRunning(false);
+      else seek(ms, true);
+    },
   };
 }

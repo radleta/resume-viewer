@@ -135,12 +135,16 @@ try {
     await film.getByRole('button', { name: 'Pause timeline' }).click();
     await film.locator('[data-state="paused"]').waitFor();
     await film.getByLabel('Playback speed').selectOption('0.75');
-    await button('Next entry').click();
+    await film.locator('.chapters select').selectOption('0');
     assert.equal(await film.locator('.caption h2').innerText(), 'Field & Pine');
     await page.keyboard.press('ArrowRight');
     assert.equal(await film.locator('.caption h2').innerText(), 'North Quay Museum');
     await check();
     await button('Explore now').click();
+    await film.waitFor({ state: 'detached' });
+    await button('Replay timeline').waitFor();
+    assert.equal(await page.locator('.spotlight h2').innerText(), 'North Quay Museum');
+    await button('Explore full screen').click();
     await film.locator('[data-state="explore"]').waitFor();
     assert.equal(await film.locator('.role-arc').count(), 2);
     assert.equal(await film.locator('.project-point').count(), 1);
@@ -171,12 +175,17 @@ try {
     await film.waitFor({ state: 'detached' });
     await view('Infographic');
     await page.locator('.infographic').waitFor();
-    assert.equal(await page.locator('.org-line').count(), 2);
-    assert.equal(await page.locator('.replay-map:visible').count(), 0);
-    assert.equal(await page.locator('.work-highlights').count(), 0);
-    await page.locator('.org-line').first().click();
-    assert.equal(await page.locator('.employer h3').innerText(), 'Field & Pine');
-    await page.locator('.map-ruler button').click();
+    assert.equal(await page.locator('.org-choice').count(), 2);
+    assert.equal(await page.locator('.career-map,.work-highlights,.pairing').count(), 0);
+    assert.equal(await page.locator('.recent-output').count(), 1);
+    const contents = page.getByRole('navigation', { name: 'On this page' });
+    if (width < 500) await contents.locator('.current-section').click();
+    await contents.getByRole('link', { name: 'Roles & titles' }).click();
+    await page.waitForFunction(
+      () => window.scrollY > 0 && document.querySelector('.rv-page').scrollTop === 0,
+    );
+    assert(page.url().includes('section=organizations'));
+    await page.locator('.org-choice').filter({ hasText: 'Field & Pine' }).click();
     assert.equal(await page.locator('.employer h3').innerText(), 'Field & Pine');
     const year = page.getByRole('slider', { name: 'Experience through year' });
     await year.press('Home');
@@ -185,6 +194,32 @@ try {
     await button('Next year').click();
     assert.equal(await year.inputValue(), '2022');
     await check();
+    // Embedded hosts may opt into a fixed height, even after mounting.
+    // Verify that the contents follows the actual scroller in both modes.
+    const bounds = await page.addStyleTag({
+      content: '#resume-viewer { --resume-viewer-height: 520px }',
+    });
+    await page.locator('.rv-page[data-bounded]').waitFor();
+    assert.equal(await page.locator('.rv-page').evaluate((node) => node.clientHeight), 520);
+    if (width < 500) {
+      await contents.locator('.current-section').click();
+      await page.keyboard.press('Escape');
+      assert.equal(
+        await contents.locator('.current-section').getAttribute('aria-expanded'),
+        'false',
+      );
+      await contents.locator('.current-section').click();
+    }
+    await contents.locator('a[href*="section=growth"]').click();
+    await page.waitForFunction(() => {
+      const scroller = document.querySelector('.rv-page');
+      const active = document.querySelector('.contents-list a[aria-current="location"]');
+      return (
+        window.scrollY === 0 && scroller.scrollTop > 0 && active?.href.includes('section=growth')
+      );
+    });
+    await bounds.evaluate((style) => style.remove());
+    await page.locator('.rv-page[data-bounded]').waitFor({ state: 'detached' });
     await view('Skills');
     await check();
     const topics = page.locator('.skills-list a span:first-child');
@@ -218,7 +253,7 @@ try {
     await view('Infographic');
     await page.locator('.employer h3').waitFor();
     assert.equal(await page.locator('.employer h3').innerText(), 'Union Studio');
-    await page.locator('.org-line').first().click();
+    await page.locator('.org-choice').first().click();
     assert(!/Jo|Studio|private/.test(page.url() + (await page.title())));
     await view('Resume');
     await page.locator('.job .row-link').click();
@@ -254,6 +289,38 @@ try {
       assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
       assert(await page.locator('.rv-page').isVisible());
     }
+    // A new visit can start a film. Let the short sample reach its natural
+    // finish, change resumes directly, then return to the first document.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(url + '#sample/visualizer');
+    await page.reload();
+    await film.locator('[data-state="playing"]').waitFor();
+    const seconds = Number(await film.locator('.scrub input').getAttribute('max')) / 1000;
+    assert(seconds >= 8 && seconds < 30);
+    await film.getByLabel('Playback speed').selectOption('2');
+    await film.waitFor({ state: 'detached', timeout: seconds * 500 + 5000 });
+    await button('Replay timeline').waitFor();
+    await page.waitForFunction(() => !document.querySelector('.night.arriving'));
+    assert.equal(await page.locator('.event').count(), 4);
+    assert.equal(await page.locator('.role-arc').count(), 2);
+    assert.equal(await page.locator('.project-point').count(), 1);
+    await view('Resume');
+    await view('Visualizer');
+    await button('Replay timeline').waitFor();
+    assert.equal(await film.count(), 0);
+    await page.evaluate(() => {
+      location.hash = 'example/visualizer';
+    });
+    await film.locator('[data-state="playing"]').waitFor();
+    await button('Explore now').click();
+    await film.waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.event').count(), 3);
+    await page.evaluate(() => {
+      location.hash = 'sample/visualizer';
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.event').length === 4);
+    await button('Replay timeline').waitFor();
+    assert.equal(await film.count(), 0);
     await page.close();
     console.log(
       engine,

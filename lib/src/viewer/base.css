@@ -112,11 +112,9 @@
   margin-left: 3px;
 }
 :where(.rv) .rv-page {
-  height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow-wrap: anywhere;
-  scroll-padding-top: 90px;
   outline: 0;
 }
 :where(.rv) .rv-page:has(.header) {
@@ -718,7 +716,7 @@
     font-size: 15px;
   }
   :where(.rv) .rv-page {
-    scroll-padding-top: 112px;
+    --header-size: 96px;
   }
   :where(.rv) .rca {
     width: 77px;

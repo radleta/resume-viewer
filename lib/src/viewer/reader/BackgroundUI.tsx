@@ -55,7 +55,7 @@ export function BackgroundUI({ print = false }: { print?: boolean }) {
             {list}
           </section>
         ) : (
-          <details className="support" key={key}>
+          <details className="support" key={key} data-chapter={key} data-label={label}>
             <summary>
               {label} <span className="count">{rows.length}</span>
             </summary>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { ReadingUI } from '../ReadingUI';
 import { useViewer } from '../ViewerHook';
 import { sections, safeUrl, showHost } from '../DocumentModel';
 import { IconUI, StampUI } from '../IconUI';
@@ -7,7 +8,7 @@ import { DetailsUI, TagsUI } from '../EntryUI';
 import { LandscapeUI } from '../timeline/LandscapeUI';
 import { BackgroundUI } from './BackgroundUI';
 
-function IntroUI() {
+export function IntroUI() {
   const {
     resume: { profile, basics, byKey },
     detail,
@@ -49,7 +50,11 @@ function IntroductionUI() {
     .join('');
   return (
     <>
-      <div className={'reader-intro' + (illustration ? '' : ' neutral')}>
+      <div
+        data-chapter="profile"
+        data-label="Profile"
+        className={'reader-intro' + (illustration ? '' : ' neutral')}
+      >
         <div className="introduction">
           {!illustration && (
             <span className="initials" aria-hidden="true">
@@ -131,8 +136,15 @@ function ExperienceUI() {
   } = useViewer();
   const full = route.params.expanded === '1';
   if (!work.length) return null;
+  const names = new Set<string>(),
+    repeated = new Set<string>();
+  for (const [i, r] of work.entries()) {
+    if (work[i - 1]?.name === r.name) continue;
+    if (names.has(r.name)) repeated.add(r.name);
+    names.add(r.name);
+  }
   return (
-    <section className="history">
+    <section className="history" data-chapter="experience" data-label="Experience">
       <div className="section-head">
         <h2>
           Experience <sup>{work.length}</sup>
@@ -146,8 +158,19 @@ function ExperienceUI() {
           {full ? 'Condense roles' : 'Expand roles'}
         </button>
       </div>
-      {work.map((r) => (
-        <article className="job" key={r.key}>
+      {work.map((r, i) => (
+        <article
+          className="job"
+          key={r.key}
+          data-chapter={
+            work.length >= 5 && work[i - 1]?.name !== r.name ? 'job-' + (r.idx + 1) : undefined
+          }
+          data-label={
+            repeated.has(r.name) && r.start !== null
+              ? r.short + ' · ' + Math.floor(r.start)
+              : r.short
+          }
+        >
           <div className="jdate">{r.date}</div>
           <a className="row-link" href={detail(r)}>
             <div>
@@ -194,58 +217,64 @@ export function ReaderUI() {
     !Object.keys(sections).some((k) => data[k as keyof typeof sections]?.length);
   return (
     <main className="wrap reader">
-      <IntroductionUI />
-      <div className={'columns' + (work.length ? '' : ' compact')}>
-        <ExperienceUI />
-        <aside aria-label="Additional background">
-          {projects.length > 0 && (
-            <section className="selected-work">
-              <div className="section-head">
-                <h2>{profile?.selected ? 'Selected work' : 'Projects'}</h2>
-                <a href={link('projects')} className="text-link">
-                  All {projects.length}
-                  <IconUI name="next" size={15} />
-                </a>
-              </div>
-              {featured.map((r) => (
-                <a className="small-project" key={r.key} href={detail(r)}>
-                  <StampUI art={r.project?.art} />
-                  <div>
-                    <h3>{r.short}</h3>
-                    {(r.project?.one || r.summary) && <p>{r.project?.one || r.summary}</p>}
-                  </div>
-                  <IconUI name="caret" size={17} />
-                </a>
-              ))}
-            </section>
-          )}
-          {topics.length > 0 && (
-            <section className="related">
-              <div className="section-head">
-                <h2>Explore by skill</h2>
-              </div>
-              <div className="tags">
-                {topics.slice(0, 6).map((t) => (
-                  <a key={t.key} href={link('connections', { topic: t.key })} className="chip">
-                    {t.name}
+      <ReadingUI>
+        <IntroductionUI />
+        <div className={'columns' + (work.length ? '' : ' compact')}>
+          <ExperienceUI />
+          <aside aria-label="Additional background">
+            {projects.length > 0 && (
+              <section
+                className="selected-work"
+                data-chapter="projects"
+                data-label={profile?.selected ? 'Selected work' : 'Projects'}
+              >
+                <div className="section-head">
+                  <h2>{profile?.selected ? 'Selected work' : 'Projects'}</h2>
+                  <a href={link('projects')} className="text-link">
+                    All {projects.length}
+                    <IconUI name="next" size={15} />
+                  </a>
+                </div>
+                {featured.map((r) => (
+                  <a className="small-project" key={r.key} href={detail(r)}>
+                    <StampUI art={r.project?.art} />
+                    <div>
+                      <h3>{r.short}</h3>
+                      {(r.project?.one || r.summary) && <p>{r.project?.one || r.summary}</p>}
+                    </div>
+                    <IconUI name="caret" size={17} />
                   </a>
                 ))}
-              </div>
-            </section>
-          )}
-          <BackgroundUI />
-          {sparse && (
-            <EmptyUI
-              title="A short profile"
-              note="This resume contains a profile with no additional sections."
-            >
-              <a className="text-link" href={link('source')}>
-                View source JSON
-              </a>
-            </EmptyUI>
-          )}
-        </aside>
-      </div>
+              </section>
+            )}
+            {topics.length > 0 && (
+              <section className="related" data-chapter="skills" data-label="Explore by skill">
+                <div className="section-head">
+                  <h2>Explore by skill</h2>
+                </div>
+                <div className="tags">
+                  {topics.slice(0, 6).map((t) => (
+                    <a key={t.key} href={link('connections', { topic: t.key })} className="chip">
+                      {t.name}
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+            <BackgroundUI />
+            {sparse && (
+              <EmptyUI
+                title="A short profile"
+                note="This resume contains a profile with no additional sections."
+              >
+                <a className="text-link" href={link('source')}>
+                  View source JSON
+                </a>
+              </EmptyUI>
+            )}
+          </aside>
+        </div>
+      </ReadingUI>
     </main>
   );
 }

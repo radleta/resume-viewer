@@ -84,7 +84,17 @@ class Boundary extends Component<
 }
 
 function ReadyUI({ onRender }: { onRender: () => void }) {
-  useViewerLayoutEffect(onRender);
+  // The page ref belongs to the parent. On first mount, a child layout effect
+  // runs before React attaches that ref, even when the content is ready.
+  useViewerLayoutEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) onRender();
+    });
+    return () => {
+      active = false;
+    };
+  });
   return null;
 }
 
@@ -98,6 +108,12 @@ function ApplicationUI({
 }: ResumeViewerProps) {
   const { hash, route, page, navigate, onLink, positionPage } = useRoute(!!jsonResumeUrl);
   const { mode, view, params } = route;
+  // Keep auto-play local to this mounted Viewer. A freshly opened file is
+  // a different document, even when it has the same name as the last one.
+  const [visits] = useState(() => ({
+    remotes: new Set<string>(),
+    files: new WeakSet<SourceDocument>(),
+  }));
   const [file, setFile] = useState<SourceDocument>();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState('');
@@ -258,8 +274,24 @@ function ApplicationUI({
         </main>
       </div>
     );
+  const identity =
+    mode === 'sample' ? 'sample' : mode + '/' + (jsonResumeUrl || example?.url || '');
   const session: Session = {
     resume,
+    opening:
+      mode === 'local'
+        ? {
+            played: visits.files.has(resume.source),
+            mark: () => {
+              visits.files.add(resume.source);
+            },
+          }
+        : {
+            played: visits.remotes.has(identity),
+            mark: () => {
+              visits.remotes.add(identity);
+            },
+          },
     route,
     link,
     update,
@@ -284,7 +316,7 @@ function ApplicationUI({
             </main>
           }
         >
-          <CurrentViewUI view={view} />
+          <CurrentViewUI key={identity} view={view} />
           <ReadyUI onRender={renderReady} />
         </Suspense>
         <FooterUI />

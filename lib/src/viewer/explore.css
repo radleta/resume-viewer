@@ -245,17 +245,52 @@
 :where(.rv) .finder input::placeholder {
   color: #586e82;
 }
-:where(.rv) .event-list,
 :where(.rv) .skills-list {
   overflow: auto;
   position: relative;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: thin;
   scrollbar-color: #8aa6c5 transparent;
 }
 :where(.rv) .event-list {
   border-block: 1px solid var(--line);
-  max-height: 405px;
+}
+:where(.rv) .event {
+  scroll-margin-top: calc(var(--header-size) + 120px);
+}
+:where(.rv) .spotlight {
+  align-self: start;
+  scroll-margin-top: calc(var(--header-size) + 16px);
+}
+:where(.rv) .entry-examples {
+  margin: 18px 0 22px;
+  padding-left: 1.12em;
+  font-size: 15px;
+  color: var(--ink2);
+}
+:where(.rv) .entry-examples li + li {
+  margin-top: 8px;
+}
+:where(.rv) .entry-examples li::marker {
+  color: var(--blue);
+}
+:where(.rv) .to-chart {
+  margin-top: 24px;
+}
+@container (min-width:901px) {
+  :where(.rv) .spotlight[data-fits] {
+    position: sticky;
+    top: calc(var(--header-size) + 22px);
+  }
+  :where(.rv) .event-header {
+    position: sticky;
+    top: var(--header-size);
+    z-index: 2;
+    background: var(--paper);
+    padding: 12px 0;
+    margin-top: -12px;
+    margin-bottom: 6px;
+  }
 }
 :where(.rv) .event-list h3 {
   text-transform: uppercase;
@@ -540,6 +575,20 @@
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
   gap: 40px;
+  scroll-margin-top: calc(var(--header-size) + 14px);
+}
+:where(.rv) .code-grid nav {
+  position: sticky;
+  top: calc(var(--header-size) + 14px);
+  align-self: start;
+  overflow: auto;
+  max-height: max(90px, calc(var(--resume-viewer-height, 100dvh) - var(--header-size) - 42px));
+  background: var(--paper);
+  z-index: 1;
+  scrollbar-width: thin;
+}
+:where(.rv) .code-grid nav a:focus-visible {
+  outline-offset: -3px;
 }
 :where(.rv) .code-grid nav a {
   display: flex;
@@ -591,9 +640,7 @@
 }
 :where(.rv) .code pre {
   margin: 0;
-  max-height: min(64dvh, 680px);
   padding: 22px 25px;
-  overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: #e2eefe;
@@ -739,7 +786,9 @@
   }
   :where(.rv) .code-grid nav {
     display: flex;
-    flex-wrap: wrap;
+    top: var(--header-size);
+    padding: 6px 0;
+    white-space: nowrap;
     gap: 4px;
     margin-bottom: 15px;
   }
@@ -842,9 +891,6 @@
   }
   :where(.rv) .event-date {
     grid-column: 2;
-  }
-  :where(.rv) .event-list {
-    overscroll-behavior: auto;
   }
   :where(.rv) .finder input {
     font-size: 16px;

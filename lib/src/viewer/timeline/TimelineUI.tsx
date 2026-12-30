@@ -5,15 +5,17 @@ import { IconUI } from '../IconUI';
 import { ToolUI, EmptyUI, IdentityUI } from '../CommonUI';
 import { BadgeUI, TagsUI } from '../EntryUI';
 import { dateRange, timelineState, visible } from './TimelineModel';
+import { useLanding } from '../visualizer/LandingHook';
 import MovieUI from '../visualizer/MovieUI';
 import { LandscapeUI } from './LandscapeUI';
 
 export default function TimelineUI() {
-  const { resume, route, link, update, detail, navigate } = useViewer();
+  const { resume, route, link, update, detail, navigate, opening } = useViewer();
   const { items, rows, entry: r, range, span, shown, trace } = timelineState(resume, route.params);
   const [query, setQuery] = useState('');
   const [cinema, setCinema] = useState<'play' | 'explore' | null>(() =>
     items.length &&
+    !opening.played &&
     Object.keys(route.params).length === 0 &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'play'
@@ -22,8 +24,11 @@ export default function TimelineUI() {
   const results = rows.filter((row) =>
     normalize([row.name, row.short, row.position, row.date].join(' ')).includes(normalize(query)),
   );
-  const panel = useRef<HTMLDivElement>(null);
-  const chart = useRef<HTMLElement>(null);
+  const { chart, arrival } = useLanding(!!cinema);
+  const [played, setPlayed] = useState(opening.played);
+  useViewerLayoutEffect(() => {
+    if (cinema === 'play') opening.mark();
+  }, [cinema, opening]);
   const card = useRef<HTMLElement>(null);
   const pick = (row: Entry) =>
     update({
@@ -44,13 +49,26 @@ export default function TimelineUI() {
     navigate(pick(items[pos]));
   }
   useViewerLayoutEffect(() => {
-    const box = panel.current;
-    const choice = box?.querySelector<HTMLElement>('.chosen');
-    if (!box || !choice) return;
-    const top = choice.offsetTop;
-    if (top < box.scrollTop || top + choice.offsetHeight > box.scrollTop + box.clientHeight)
-      box.scrollTop = Math.max(0, top - 35);
-  }, [r, query]);
+    const element = card.current;
+    if (!element) return;
+    const page = element.closest<HTMLElement>('.rv-page')!;
+    // Keep the selection in view while browsing a long list. An unusually
+    // long description must remain fully reachable on a short screen.
+    const fit = () => {
+      const height = page.hasAttribute('data-bounded') ? page.clientHeight : window.innerHeight;
+      const head = page.querySelector<HTMLElement>('.header')?.offsetHeight || 0;
+      element.toggleAttribute('data-fits', element.offsetHeight + head + 54 <= height);
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    observer.observe(page);
+    window.addEventListener('resize', fit);
+    fit();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [resume]);
   useEffect(() => {
     const root = chart.current?.closest('.rv');
     if (!root || !items.length || route.params.detail || cinema) return;
@@ -109,12 +127,24 @@ export default function TimelineUI() {
   );
   const sub = r.job ? r.position : r.project?.title || r.item.client || 'Project';
   const body = r.project?.one || r.role?.one || r.summary;
+  const examples = (r.item.highlights || [])
+    .filter((line) => line.trim() && line !== body)
+    .slice(0, 2);
   const projects = items.some((i) => !i.job);
   function reveal() {
-    if ((chart.current?.clientWidth || 0) < 900) {
-      chart.current?.scrollIntoView({ block: 'start' });
-      card.current?.focus({ preventScroll: true });
+    const current = card.current;
+    if (!current) return;
+    if ((chart.current?.clientWidth || 0) <= 900 || !current.hasAttribute('data-fits')) {
+      current.scrollIntoView({ block: 'start' });
+      current.focus({ preventScroll: true });
     }
+  }
+  function toChart() {
+    chart.current?.scrollIntoView({
+      block: 'start',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+    chart.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
   function group(ok: boolean, title: string) {
     const list = results.filter((e) => e.job === ok);
@@ -154,7 +184,9 @@ export default function TimelineUI() {
           entries={items}
           selected={items.find((item) => item === r)}
           play={cinema === 'play'}
-          close={(item, show) => {
+          close={(item, show, origin, rate = 1) => {
+            if (origin) arrival.current = { origin, rate };
+            if (cinema === 'play') setPlayed(true);
             setCinema(null);
             if (item) {
               setQuery('');
@@ -165,6 +197,7 @@ export default function TimelineUI() {
         />
       )}
       <section className="night" ref={chart}>
+        <div className="landing-sky" aria-hidden="true" />
         <div className="wrap">
           <div className="chart-heading">
             <div>
@@ -172,7 +205,7 @@ export default function TimelineUI() {
                 {resume.name}
                 {!!items.length && <> &nbsp; / &nbsp; {years}</>}
               </span>
-              <h1>Visualizer</h1>
+              <h1 tabIndex={-1}>Visualizer</h1>
               {trace && (
                 <div className="trace-heading">
                   <a href={link('connections', { topic: trace.key, kind: route.params.kind })}>
@@ -193,8 +226,16 @@ export default function TimelineUI() {
             {!!items.length && (
               <div className="timeline-controls">
                 <div className="film-launch">
-                  <button type="button" onClick={() => setCinema('play')}>
-                    <IconUI name="play" size={16} /> Play timeline
+                  <button
+                    type="button"
+                    aria-label={played ? 'Replay timeline' : 'Play timeline'}
+                    onClick={() => {
+                      if (range !== 'all') navigate(update({ range: 'all' }), true);
+                      setCinema('play');
+                    }}
+                  >
+                    <IconUI name={played ? 'replay' : 'play'} size={16} />{' '}
+                    {played ? 'Replay' : 'Play timeline'}
                   </button>
                   <ToolUI
                     icon="expand"
@@ -294,6 +335,13 @@ export default function TimelineUI() {
           <h2>{r.short}</h2>
           {sub && <p className="role">{sub}</p>}
           {body && <p className="copy">{body}</p>}
+          {examples.length > 0 && (
+            <ul className="entry-examples">
+              {examples.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          )}
           {r.tags.length > 0 && (
             <div className="tags">
               <TagsUI entry={r} limit={4} />
@@ -306,6 +354,9 @@ export default function TimelineUI() {
             {r.start !== null && (
               <a
                 href={update({ range: range === 'focus' ? 'all' : 'focus', item: r.key })}
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey) requestAnimationFrame(toChart);
+                }}
                 className="text-link"
               >
                 {range === 'focus'
@@ -316,6 +367,11 @@ export default function TimelineUI() {
               </a>
             )}
           </div>
+          {!!items.length && (
+            <button type="button" className="text-link to-chart" onClick={toChart}>
+              Back to chart <IconUI name="up" size={15} />
+            </button>
+          )}
         </article>
         <aside className="events">
           <div className="event-header">
@@ -341,7 +397,7 @@ export default function TimelineUI() {
               />
             </label>
           </div>
-          <div className="event-list" ref={panel}>
+          <div className="event-list">
             {group(true, 'Experience')}
             {group(false, 'Projects')}
             {!results.length && (

@@ -2,15 +2,16 @@
 @import './viewer/reader/reader.css';
 @import './viewer/explore.css';
 @import './viewer/infographic/infographic.css';
+@import './viewer/infographic/portrait.css';
 @import './viewer/visualizer/movie.css';
 @import './viewer/open/open.css';
+@import './viewer/reading.css';
 @import './viewer/reader/print.css';
 
 .rv {
   container-type: inline-size;
   position: relative;
-  height: var(--resume-viewer-height, 100vh);
-  height: var(--resume-viewer-height, 100dvh);
+  height: var(--resume-viewer-height, auto);
   min-width: 0;
   width: 100%;
   isolation: isolate;
@@ -45,6 +46,11 @@
   width: 100%;
   max-width: 100%;
 }
+@media screen {
+  html:has(.rv dialog[open]) {
+    overflow: hidden;
+  }
+}
 .rv:has(dialog[open]) .rv-page {
   overflow: hidden;
 }
@@ -70,8 +76,11 @@
 .rv .header .skip-link {
   top: 5px;
 }
-.rv .rv-page {
-  scroll-padding-top: 92px;
+.rv .rv-page[data-bounded] {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .rv .demo-hero h1 em {
   font-style: italic;
