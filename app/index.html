@@ -7,17 +7,20 @@
     <title>Resume Viewer</title>
     <meta
       name="description"
-      content="Explore a JSON Resume through a career timeline, skill connections and a printable reader. Open an example or read a local file in your browser."
+      content="Explore a JSON Resume through a career timeline, skill connections and a printable resume. Open an example or read a local file in your browser."
     />
     <link rel="icon" type="image/svg+xml" href="/viewer.svg" />
   </head>
   <body>
     <div id="resume-viewer">
-      <noscript
-        >Enable JavaScript to use Resume Viewer or
-        <a href="https://www.richardadleta.com/resume/full">read the example resume online</a
-        >.</noscript
-      >
+      <main class="viewer-start">
+        <h1>Resume Viewer</h1>
+        <noscript>Enable JavaScript to open the interactive views.</noscript>
+        <p>
+          If the viewer doesn’t open, reload this page or
+          <a href="https://www.richardadleta.com/resume/full">read the example resume online</a>.
+        </p>
+      </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

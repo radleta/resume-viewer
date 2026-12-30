@@ -40,11 +40,27 @@ try {
     }),
   ]);
   const url = String(data).match(/http:.*\//)[0];
-  for (const width of [390, 1440]) {
+  // A blocked entry still offers a readable example. A transient failure in
+  // a later view must be recoverable in the same tab, including in WebKit.
+  const interrupted = await browser.newPage({ reducedMotion: 'reduce' });
+  interrupted.setDefaultTimeout(8000);
+  await interrupted.route('**/assets/index-*.js', (r) => r.abort(), { times: 1 });
+  await interrupted.goto(url);
+  await interrupted.locator('.viewer-start a[href$="/resume/full"]').waitFor();
+  await interrupted.route('**/assets/InfographicUI-*.js', (r) => r.abort(), { times: 1 });
+  await interrupted.goto('about:blank');
+  await interrupted.goto(url + '#sample/infographic');
+  await interrupted.getByRole('button', { name: 'Reload' }).click();
+  await interrupted.locator('.infographic h1').waitFor();
+  assert.equal(await interrupted.locator('.viewer-start').count(), 0);
+  await interrupted.close();
+
+  for (const width of [390, 768, 1440]) {
+    const touch = width <= 768;
     const page = await browser.newPage({
       reducedMotion: 'reduce',
       viewport: { width, height: 940 },
-      hasTouch: width < 500,
+      hasTouch: touch,
       timezoneId: 'America/Los_Angeles',
     });
     page.setDefaultTimeout(6500);
@@ -157,7 +173,7 @@ try {
         return { x: point.x, y: point.y };
       });
     const { x, y } = await coords();
-    if (width < 500) {
+    if (touch) {
       await page.touchscreen.tap(x, y - 16);
     } else {
       for (const dx of [0, -1, 1, 0]) {
@@ -179,7 +195,10 @@ try {
     assert.equal(await page.locator('.career-map,.work-highlights,.pairing').count(), 0);
     assert.equal(await page.locator('.recent-output').count(), 1);
     const contents = page.getByRole('navigation', { name: 'On this page' });
-    if (width < 500) await contents.locator('.current-section').click();
+    const picker = contents.locator('.current-section');
+    const compact = await picker.isVisible();
+    assert.equal(compact, width <= 1100);
+    if (compact) await picker.click();
     await contents.getByRole('link', { name: 'Roles & titles' }).click();
     await page.waitForFunction(
       () => window.scrollY > 0 && document.querySelector('.rv-page').scrollTop === 0,
@@ -201,14 +220,11 @@ try {
     });
     await page.locator('.rv-page[data-bounded]').waitFor();
     assert.equal(await page.locator('.rv-page').evaluate((node) => node.clientHeight), 520);
-    if (width < 500) {
-      await contents.locator('.current-section').click();
+    if (compact) {
+      await picker.click();
       await page.keyboard.press('Escape');
-      assert.equal(
-        await contents.locator('.current-section').getAttribute('aria-expanded'),
-        'false',
-      );
-      await contents.locator('.current-section').click();
+      assert.equal(await picker.getAttribute('aria-expanded'), 'false');
+      await picker.click();
     }
     await contents.locator('a[href*="section=growth"]').click();
     await page.waitForFunction(() => {
@@ -292,8 +308,10 @@ try {
     // A new visit can start a film. Let the short sample reach its natural
     // finish, change resumes directly, then return to the first document.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    // Leave the current document before navigating so its hash listener
+    // cannot start an opening during the test of a new visit.
+    await page.goto('about:blank');
     await page.goto(url + '#sample/visualizer');
-    await page.reload();
     await film.locator('[data-state="playing"]').waitFor();
     const seconds = Number(await film.locator('.scrub input').getAttribute('max')) / 1000;
     assert(seconds >= 8 && seconds < 30);

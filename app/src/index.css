@@ -22,6 +22,26 @@
 body {
   margin: 0;
 }
+/* React replaces this first paint when the application is ready. */
+.viewer-start {
+  max-width: 36rem;
+  padding: 10vh 6%;
+  margin: auto;
+  color: #142236;
+  font:
+    1.125rem/1.55 system-ui,
+    sans-serif;
+}
+.viewer-start h1 {
+  font:
+    400 clamp(2.25rem, 7vw, 4rem) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.viewer-start a {
+  color: #164da7;
+  text-underline-offset: 0.18em;
+}
 #resume-viewer {
   width: 100%;
   min-width: 0;
