@@ -135,21 +135,18 @@ export const WelcomeViewUI: FC<WelcomeViewUIProps> = ({}) => {
           {/* Features */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mt-4">
             <div className="text-center p-3">
-              <div className="text-accent-cyan-light text-xl mb-2">🎨</div>
               <h4 className="font-semibold text-primary">Beautiful Design</h4>
               <p className="text-muted text-sm">
                 Clean, modern UI with customizable themes
               </p>
             </div>
             <div className="text-center p-3">
-              <div className="text-accent-green-light text-xl mb-2">📊</div>
               <h4 className="font-semibold text-primary">Data Visualization</h4>
               <p className="text-muted text-sm">
                 Skills and experience brought to life
               </p>
             </div>
             <div className="text-center p-3">
-              <div className="text-accent-purple-light text-xl mb-2">🔄</div>
               <h4 className="font-semibold text-primary">Multiple Views</h4>
               <p className="text-muted text-sm">
                 Switch between presentation styles

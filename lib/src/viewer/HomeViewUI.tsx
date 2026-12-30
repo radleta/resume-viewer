@@ -189,7 +189,7 @@ export const HomeViewUI: FC = () => {
 
           <div className="flex-none flex flex-col gap-2 items-center justify-center">
             <div className="flex-none text-muted text-xs">
-              Hand-crafted with ❤️ by{" "}
+              Hand-crafted by{" "}
               <a
                 href="https://www.richardadleta.com"
                 className="text-accent-cyan hover:text-accent-cyan-light transition-colors"
