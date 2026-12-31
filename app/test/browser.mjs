@@ -164,6 +164,14 @@ try {
     await film.locator('[data-state="explore"]').waitFor();
     assert.equal(await film.locator('.role-arc').count(), 2);
     assert.equal(await film.locator('.project-point').count(), 1);
+    // showModal makes the plot measurable. Wait for ResizeObserver to replace
+    // the initial viewBox before comparing the arc before and after selection.
+    await page.waitForFunction(() => {
+      const svg = document.querySelector('.cinema[open] .plot.full > svg');
+      if (!svg) return false;
+      const { width, height } = svg.viewBox.baseVal;
+      return width === svg.parentElement.clientWidth && height === svg.parentElement.clientHeight;
+    });
     // Exercise the actual chart surface away from the thin outer path.
     const peak = film.locator('.role-arc[data-id*="field-pine"] .arc-target');
     const coords = () =>
