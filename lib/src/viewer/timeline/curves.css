@@ -1,0 +1,292 @@
+/* A loaded document can choose a named set of colors. The public card and
+   an unthemed document always use Graphite. */
+:where(.rv) :is(.night, .cinema-wall, .demo-poster) {
+  --curve-ground: #202529;
+  --curve-glow: #344349;
+  --foam: #a1d7ce;
+  --slate: #c2d0d4;
+  --career-0: #e1e4e9;
+  --career-1: #b6c5cc;
+  --career-2: #8da4b4;
+  --curve-guide: #bed0d9;
+  --project-ink: #b5e4dc;
+  --curve-hover: #fff;
+  --curve-selected: #defffa;
+  --btn-surface: #2a383e;
+  background:
+    radial-gradient(ellipse 58% 67% at 60% 45%, var(--curve-glow), transparent), var(--curve-ground);
+}
+:where(.rv) [data-palette='ink'] :is(.night, .cinema-wall) {
+  --curve-ground: #111e2c;
+  --curve-glow: #193963;
+  --foam: #83b6ff;
+  --slate: #c6d8ef;
+  --career-0: #cfdef8;
+  --career-1: #99bce9;
+  --career-2: #7198e7;
+  --curve-guide: #bdd4ef;
+  --project-ink: #a0ceff;
+  --curve-selected: #c4deff;
+  --btn-surface: #142d4a;
+}
+:where(.rv) .plot.mini {
+  --career-0: #234aaa;
+  --career-1: #3666a5;
+  --career-2: #698ed0;
+  --foam: #104fab;
+  --project-ink: #245dac;
+  --curve-guide: #7f9cbd;
+  --curve-ground: var(--paper);
+}
+:where(.rv) [data-palette='graphite'] .mini-chart {
+  background: linear-gradient(93deg, #f3f6f6, #e8f0ef);
+  border-color: #c8d6d5;
+  color: #263b41;
+}
+:where(.rv) [data-palette='graphite'] .plot.mini {
+  --career-0: #394f58;
+  --career-1: #526872;
+  --career-2: #72868a;
+  --foam: #155b50;
+  --project-ink: #20695f;
+  --curve-guide: #657778;
+}
+:where(.rv) .plot :is(.arc-thread, .arc-target) {
+  vector-effect: non-scaling-stroke;
+}
+:where(.rv) .plot .diamond {
+  stroke: var(--curve-ground);
+  stroke-width: 1;
+}
+:where(.rv) .plot :is(.project-start, .project-end) {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  white-space: nowrap;
+  color: var(--project-ink);
+  font-weight: 530;
+}
+:where(.rv) .plot .project-start {
+  width: 42px;
+  border-radius: 6px;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+:where(.rv) .plot .project-start.grouped::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  transform: rotate(45deg);
+  border: 1px solid var(--project-ink);
+  background: var(--btn-surface);
+  border-radius: 4px;
+  z-index: -1;
+}
+:where(.rv) .plot .project-start:is(.chosen, :hover, :focus-visible)::before {
+  background: var(--deep);
+  border-color: #fff;
+}
+:where(.rv) .plot .project-end {
+  padding: 0 6px;
+  font-size: clamp(12px, 1.26cqw, 15px);
+  text-shadow:
+    0 1px 3px var(--curve-ground),
+    0 -1px 3px var(--curve-ground);
+  transform: translate(-100%, -50%);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(.rv) .plot .project-end:is(.chosen, :hover, :focus-visible),
+:where(.rv) .show-projects:hover,
+:where(.rv) .project-cue:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #fff;
+}
+:where(.rv) :is(.show-projects, .film-launch button:first-child) {
+  color: var(--project-ink);
+}
+:where(.rv) .show-projects {
+  font-size: 14px;
+  min-height: 40px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+:where(.rv) .context-line:has(.project-cue) {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+}
+:where(.rv) .context-line .project-cue {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  max-width: 40vw;
+  font-size: clamp(14px, 1.35cqw, 18px);
+  color: var(--project-ink);
+  text-align: left;
+}
+:where(.rv) .project-cue > svg {
+  flex: none;
+}
+:where(.rv) .project-cue > span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+:where(.rv) .project-cue:disabled {
+  pointer-events: none;
+}
+:where(.rv) .project-span {
+  display: block;
+  width: min(100%, 325px);
+  height: auto;
+  margin: 19px 0;
+  color: var(--blue);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:where(.rv) [data-palette='graphite'] .project-span {
+  color: #155b50;
+}
+:where(.rv) .milestones {
+  padding: 0;
+  list-style: none;
+  margin: 1em 0;
+}
+:where(.rv) .milestones li {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25em;
+  font-size: 0.95rem;
+  margin-top: 0.48em;
+}
+:where(.rv) .milestones time {
+  font-size: 0.91em;
+  min-width: 7.8em;
+  color: var(--muted);
+}
+:where(.rv) .cinema-wall .modal {
+  color: var(--ink);
+}
+:where(.rv) .project-inspect-actions {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+:where(.rv) .project-inspect-actions:not(:empty) {
+  margin-top: 20px;
+}
+:where(.rv) .project-inspect-actions .primary {
+  color: white;
+}
+:where(.rv) .project-inspect .text-link {
+  color: var(--deep);
+  min-height: 40px;
+}
+:where(.rv) .project-choices button {
+  display: flex;
+  gap: 4px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+  line-height: 1.42;
+  color: var(--ink);
+}
+:where(.rv) .project-choices button + button {
+  border-top: 1px solid var(--line);
+}
+:where(.rv) .project-choices span {
+  font-size: 14px;
+  color: var(--muted);
+}
+:where(.rv) .project-choices strong {
+  font-weight: 555;
+}
+:where(.rv) .project-choices button:hover,
+:where(.rv) .cinema-wall .modal button:not(.primary):hover {
+  color: var(--deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:where(.rv) .plot button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+:where(.rv) .cinema-wall .modal button:focus-visible {
+  outline-color: var(--blue);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.rv) .project-sweep {
+    animation: rv-project-sweep 1.65s cubic-bezier(0.28, 0.47, 0.31, 1) both;
+  }
+  @keyframes rv-project-sweep {
+    from {
+      clip-path: inset(-8px 103% -8px -8px);
+    }
+    to {
+      clip-path: inset(-8px);
+    }
+  }
+}
+@media (max-width: 740px) {
+  :where(.rv) .context-line:has(.project-cue) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1px 10px;
+  }
+  :where(.rv) .context-line:has(.project-cue) > b {
+    grid-area: 1/1;
+  }
+  :where(.rv) .context-line:has(.project-cue) > span {
+    grid-area: 1/2;
+    max-width: 46vw;
+    text-overflow: ellipsis;
+    display: block;
+    white-space: nowrap;
+  }
+  :where(.rv) .context-line .project-cue {
+    grid-area: 2/1/3/-1;
+    margin: 0;
+    max-width: 100%;
+    min-height: 35px;
+  }
+}
+@container (max-width:700px) {
+  :where(.rv) .timeline-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+  :where(.rv) .timeline-controls .segment {
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  :where(.rv) .timeline-controls .segment > * {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  :where(.rv) .legend > div {
+    width: auto;
+  }
+  :where(.rv) .legend small {
+    display: none;
+  }
+  :where(.rv) .legend .show-projects {
+    font-size: 13px;
+  }
+}
+@container (max-width:405px) {
+  :where(.rv) .timeline-controls .segment > * {
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+}

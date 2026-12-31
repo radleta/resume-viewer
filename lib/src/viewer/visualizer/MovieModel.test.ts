@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parseDocument } from '../DocumentModel';
 import { buildResume } from '../ResumeModel';
 import { hitTest } from '../timeline/TargetModel';
-import { layout, projectLayout } from '../timeline/TimelineModel';
+import { layout } from '../timeline/TimelineModel';
+import { groups } from '../timeline/CurveModel';
 import { makeMovie, movieFrame, movieContext, monthLabel } from './MovieModel';
 
 const source = parseDocument(
@@ -14,7 +15,10 @@ const source = parseDocument(
       { name: 'Parallel', startDate: '2021-11', endDate: '2021-12' },
       { name: 'Unknown' },
     ],
-    projects: [{ name: 'Released', startDate: '2022-01-31' }, { name: 'Paper' }],
+    projects: [
+      { name: 'Released', startDate: '2022-01-31', endDate: '2022-01-31' },
+      { name: 'Paper' },
+    ],
   }),
 );
 const resume = buildResume(source, undefined, false, 2025.25);
@@ -143,12 +147,19 @@ describe('Visualizer', () => {
     expect(hitTest(strokes, 100, 46, 2, 0.5)).toHaveLength(0);
     expect(hitTest(strokes, 100, 46, 2, 0.5, undefined, true).length).toBeGreaterThan(0);
   });
-  it('separates clustered projects and leaves their date anchors in place', () => {
+  it('groups coincident starts without moving the actual projects', () => {
     for (const width of [390, 1440]) {
-      const point = projectLayout(layout([1990, 2027], width, 'full', false));
-      const cluster = Array.from({ length: 7 }, () => point(2025.8));
-      expect(new Set(cluster.map((p) => p.stamp)).size).toBe(1);
-      expect(new Set(cluster.map((p) => [p.cx, p.cy].join(','))).size).toBe(7);
+      const chart = layout([1990, 2027], width, 'full', false);
+      const records = Array.from({ length: 7 }, (_, i) => ({
+        ...resume.projects[0],
+        key: String(i),
+        start: 2025.8,
+        stop: 2026,
+      }));
+      const cluster = groups(chart, records);
+      expect(cluster).toHaveLength(1);
+      expect(cluster[0].items).toEqual(records);
+      expect(cluster[0].x).toBeCloseTo(chart.x(2025.8));
     }
   });
 });

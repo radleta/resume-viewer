@@ -23,7 +23,7 @@ Try [Infographic](http://127.0.0.1:4006/#infographic) with the personal host, or
 | --- | --- |
 | Resume | The introduction, work history, projects and background. Jump to a section or organization, expand the roles or open a single entry. |
 | Infographic | A scrolling profile of work, skill combinations, reuse across organizations, recent activity, titles, projects, skill history, education and references. Available sections depend on the document. |
-| Visualizer | A role spans its start and end dates. Height separates overlapping curves. Diamonds mark project starts. Arrows mark continuations beyond a focused range. Undated entries remain in the list. |
+| Visualizer | Jobs rise above the axis. Project curves start at diamonds below them. Only finished work returns to the axis. Forward arrows mark ongoing work. A left arrow means a span began before this view. Undated entries remain in the list. |
 | Skills | Alphabetical or most matches first. A supplied skill leads to its dated experience and matching records, newest first. The host can also label a group of selected examples. |
 | Projects | Open the work, any host-provided context, the original description and supporting links. |
 | JSON | View the complete source or a formatted section. Copy original and Download JSON use the complete input, including unknown properties. |
@@ -35,6 +35,10 @@ Resume and Infographic have a table of contents when three or more sections are 
 The first unfiltered visit to **Visualizer** for each resume opens an 8–30 second presentation at normal speed. Longer careers move quickly through early dates and slow down near the present. Overlapping entries appear on their actual dates. The captions may group related entries so the text stays readable. Every dated entry can be selected in the chapter menu or with the left and right arrows.
 
 Pause, change speed, drag the playhead or use **Explore now**. Ending the presentation or pressing Escape returns to the interactive chart with the full list below it. Return visits offer **Replay timeline**. Reloading the page starts a fresh visit. Reduced motion, filters and entry links go straight to the chart. **Explore full screen** keeps exploration open until you close it.
+
+**Recent years** plays the last three calendar years in 16 seconds. A project name below the drawing opens a closer look and pauses the movie. **Resume playback** continues from the same date. With the playhead focused, the arrow keys scrub in quarter-second steps. Hold Shift for one-second steps. After playback, a numbered diamond opens all projects that start close together. Select a project for its exact dates.
+
+See [project dates and palettes](lib/README.md#project-dates-and-palettes) for one-day records, optional milestones and the Ink and Graphite colors.
 
 ### Reading the Infographic
 
@@ -52,7 +56,7 @@ A URL import contacts the server you specify. The example fetches the public dat
 
 ## Engineering
 
-- [Library](lib/README.md) contains the React component, display model, schema exports, analyzer, D3 geometry and scoped CSS. See the [schema reference](lib/src/schema/README.md) for the analyzer API.
+- [Library](lib/README.md) contains the React component, display model, schema exports, analyzer, timeline geometry and scoped CSS. See the [schema reference](lib/src/schema/README.md) for the analyzer API.
 - [Application](app/README.md) loads the component, supplies the public example, fonts and icons and emits a Vite manifest. The [personal host](https://github.com/radleta/resume) can use the same bundle.
 - `bash build.sh` performs clean installs from the lockfiles, lint, unit tests, library build, an isolated [package check](scripts/check-package.mjs) and the application build. The package check uses the actual tarball to test import, require, TypeScript declarations, server rendering and CSS resolution.
 - Run the [browser suite](app/test/browser.mjs) against a built app. It starts a temporary local server and uses a fictional document. Set `BROWSER_PATH` to an installed Chrome or Chromium executable, or install the test browser with `app/node_modules/.bin/playwright-core install chromium --only-shell`.

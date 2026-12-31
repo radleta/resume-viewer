@@ -5,18 +5,26 @@ import { IconUI } from '../IconUI';
 import { ToolUI } from '../CommonUI';
 import { LandscapeUI } from '../timeline/LandscapeUI';
 import type { Dated } from '../ResumeModel';
-import { landingMs, makeMovie, movieContext, movieTime, monthLabel } from './MovieModel';
-import { MovieTrackUI } from './MovieTrackUI';
+import {
+  landingMs,
+  makeMovie,
+  movieContext,
+  movieTime,
+  monthLabel,
+  projectCue,
+} from './MovieModel';
+import { ProjectInspectUI } from '../timeline/ProjectInspectUI';
 
 interface MovieProps {
   entries: Dated[];
   play: boolean;
+  recent: boolean;
   selected?: Dated;
   close: (entry?: Dated, details?: boolean, origin?: DOMRect, rate?: number) => void;
 }
 const two = (n: number) => String(n).padStart(2, '0');
 
-export default function MovieUI({ entries, selected, play, close }: MovieProps) {
+export default function MovieUI({ entries, selected, play, close, recent }: MovieProps) {
   const { resume } = useViewer();
   const dialog = useRef<HTMLDialogElement>(null);
   const scene = useRef<HTMLDivElement>(null);
@@ -24,14 +32,25 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
   const wall = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [canExpand, setCanExpand] = useState(!!document.fullscreenEnabled);
-  const movie = useMemo(() => makeMovie(entries), [entries]);
+  const movie = useMemo(() => makeMovie(entries, recent), [entries, recent]);
   const { frame, running, seek, toggle, rate, setRate } = useMovieClock(movie, play);
   const { outro, index, finished, entry, ms, date } = frame;
+  const [inspect, setInspect] = useState<Dated[]>();
   const [pick, setPick] = useState(
-    () => selected || entries.find((r) => r.open) || entries[entries.length - 1],
+    () =>
+      (selected && movie.list.includes(selected) ? selected : undefined) ||
+      movie.list.find((r) => r.open) ||
+      movie.list[movie.list.length - 1],
   );
   const current = finished ? pick : entry;
-  const offset = finished ? movie.list.indexOf(pick) : index;
+  const cue = projectCue(movie, ms);
+  const inspectProjects = (keys: string[]) => {
+    const selection = keys.flatMap((key) => movie.byKey.get(key)?.entry || []);
+    if (!selection.length) return;
+    if (running) toggle();
+    setInspect(selection);
+  };
+  const offset = finished ? movie.list.indexOf(pick) : frame.chapterIndex;
   const projects = movie.list.length - movie.jobs;
   const summary = [
     movie.jobs ? movie.jobs + (movie.jobs === 1 ? ' role' : ' roles') : '',
@@ -41,7 +60,7 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
     .join(' · ');
   const span = [
     Math.floor(movie.start),
-    entries.some((r) => r.open) ? 'Present' : Math.floor(movie.end),
+    movie.list.some((r) => r.open) ? 'Present' : Math.floor(movie.end),
   ];
   const range = span[0] === span[1] ? String(span[0]) : span.join(' – ');
   const opening = !finished && outro;
@@ -90,7 +109,7 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
     };
   }, []);
   function shortcuts(e: KeyboardEvent) {
-    if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (inspect || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const target = e.target as Element;
     if (target.closest('input,select,textarea')) return;
     if (e.key === ' ' && !target.closest('button')) toggle();
@@ -103,7 +122,7 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
   }
   const action = finished ? 'Replay' : running ? 'Pause' : 'Play';
   const together = !opening && !finished && frame.size > 1;
-  const caption = opening ? 'The full timeline' : current.short;
+  const caption = opening ? (recent ? 'Recent years' : 'The full timeline') : current.short;
   const group = together ? movie.list.slice(index, index + frame.size) : [];
   const representative = group
     .filter((e) => e.position && e.position.length <= 36)
@@ -126,7 +145,7 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
       onKeyDown={shortcuts}
       onCancel={(e) => {
         e.preventDefault();
-        leave();
+        if (!inspect) leave();
       }}
     >
       <div
@@ -135,6 +154,25 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
         className={'cinema-wall' + (finished ? ' exploring' : '')}
         data-state={finished ? 'explore' : running ? 'playing' : 'paused'}
       >
+        {inspect && (
+          <ProjectInspectUI
+            entries={inspect}
+            close={() => setInspect(undefined)}
+            choose={(item) => {
+              setInspect(undefined);
+              if (finished) setPick(item);
+              else land(item, true);
+            }}
+            play={
+              finished
+                ? undefined
+                : () => {
+                    setInspect(undefined);
+                    toggle();
+                  }
+            }
+          />
+        )}
         <header className="cinema-top">
           <div className="cinema-byline">
             <IconUI name="line" size={26} />
@@ -187,24 +225,20 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
             <p className="cinema-position">{position}</p>
           </div>
           <div className="cinema-scene" ref={scene}>
-            {finished ? (
-              <LandscapeUI
-                variant="full"
-                records={movie.list}
-                selected={pick}
-                span={movie.span}
-                onPick={(key) => {
-                  const d = movie.list.find((e) => e.key === key);
-                  if (d) setPick(d);
-                }}
-              />
-            ) : (
-              <MovieTrackUI
-                movie={movie}
-                frame={frame}
-                onPick={(key) => land(movie.list.find((e) => e.key === key))}
-              />
-            )}
+            <LandscapeUI
+              variant="full"
+              records={movie.list}
+              span={movie.span}
+              selected={finished ? pick : undefined}
+              playback={finished ? undefined : { movie, frame }}
+              onProjects={inspectProjects}
+              onPick={(key) => {
+                const item = movie.byKey.get(key)?.entry;
+                if (!item) return;
+                if (finished) setPick(item);
+                else land(item);
+              }}
+            />
           </div>
           <div className="context-line">
             {finished ? (
@@ -224,7 +258,26 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
               <>
                 <b>{monthLabel(date)}</b>
                 <span>{movieContext(movie, frame)}</span>
-                {!opening && !running && (
+                {cue && !opening && (
+                  <button
+                    className="project-cue"
+                    type="button"
+                    aria-haspopup="dialog"
+                    disabled={cue.opacity < 0.12}
+                    style={{ opacity: cue.opacity }}
+                    onClick={() => inspectProjects(cue.items.map((p) => p.key))}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M7 1 13 7 7 13 1 7Z" stroke="currentColor" fill="none" />
+                    </svg>
+                    <span>
+                      {cue.items.length <= 3
+                        ? cue.items.map((p) => p.short).join(' · ')
+                        : cue.items.length + ' projects'}
+                    </span>
+                  </button>
+                )}
+                {!opening && !running && !cue && (
                   <button type="button" onClick={() => leave(true)}>
                     {current.job ? 'Role details' : 'Project details'} <IconUI name="next" />
                   </button>
@@ -259,10 +312,11 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                     e.preventDefault();
+                    const step = e.shiftKey ? 1000 : 250;
                     seek(
                       Math.max(
                         0,
-                        Math.min(movie.total, ms + (e.key === 'ArrowLeft' ? -1000 : 1000)),
+                        Math.min(movie.total, ms + (e.key === 'ArrowLeft' ? -step : step)),
                       ),
                     );
                   }
@@ -297,12 +351,12 @@ export default function MovieUI({ entries, selected, play, close }: MovieProps) 
             </div>
             <label className="chapters">
               <span aria-hidden="true">
-                {finished ? 'Browse entries' : two(index + 1) + ' / ' + two(movie.list.length)}
+                {finished ? 'Browse entries' : two(offset + 1) + ' / ' + two(movie.list.length)}
               </span>
               <IconUI name="down" size={15} />
               <select
                 aria-label="Choose timeline entry"
-                value={opening ? '' : offset}
+                value={opening || (!finished && index !== offset) ? '' : offset}
                 onChange={(e) => move(Number(e.currentTarget.value))}
               >
                 <option value="" disabled>

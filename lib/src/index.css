@@ -6,6 +6,7 @@
 @import './viewer/visualizer/movie.css';
 @import './viewer/open/open.css';
 @import './viewer/reading.css';
+@import './viewer/timeline/curves.css';
 @import './viewer/reader/print.css';
 
 .rv {

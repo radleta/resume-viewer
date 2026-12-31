@@ -31,6 +31,7 @@ const sampleData = {
       description:
         'A tabletop model visitors can use to see where water collects. An educator can remove the top to reveal the local watershed.',
       startDate: '2024-03',
+      endDate: '2024-03',
       keywords: ['Model making', 'Exhibit design'],
     },
     {

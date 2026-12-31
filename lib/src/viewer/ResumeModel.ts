@@ -1,4 +1,4 @@
-import { calendar, dates, today } from './CalendarModel';
+import { calendar, dateLabel, dates, today } from './CalendarModel';
 import { safeUrl, type SourceDocument, type SourceRecord } from './DocumentModel';
 import type { ProjectFeature, RoleFeature, ViewerProfile } from './ProfileModel';
 
@@ -16,7 +16,35 @@ export const nameOf = (x: string | { name: string }) => (typeof x === 'string' ?
 const distinct = (a: string[]) =>
   Array.from(new Map(a.filter(Boolean).map((n) => [normalize(n), n])).values());
 
+export interface Milestone {
+  at: number;
+  date: string;
+  label: string;
+  text: string;
+}
+
+function options(custom: unknown) {
+  if (!custom || typeof custom !== 'object' || !('resumeViewer' in custom)) return;
+  const value = custom.resumeViewer;
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : undefined;
+}
+
+function milestones(custom: unknown): Milestone[] {
+  const rows = options(custom)?.milestones;
+  if (!Array.isArray(rows)) return [];
+  const marks: Milestone[] = [];
+  for (const row of rows) {
+    if (typeof row?.date !== 'string' || typeof row.label !== 'string' || !row.label.trim())
+      continue;
+    const date = calendar(row.date);
+    if (date)
+      marks.push({ at: date.at, date: row.date, label: row.label.trim(), text: dateLabel(date) });
+  }
+  return marks.sort((a, b) => a.at - b.at);
+}
+
 export interface Entry extends ReturnType<typeof dates> {
+  milestones: Milestone[];
   key: string;
   field: 'work' | 'projects';
   idx: number;
@@ -51,6 +79,9 @@ export function buildResume(
   now = today(),
 ) {
   const { data } = source;
+  const choice = options(data.custom)?.palette;
+  const palette =
+    choice === 'ink' || choice === 'graphite' ? choice : profile?.palette || 'graphite';
   const used = new Set<string>();
   const skills = new Map<string, Topic>();
   function attach(name: string, r?: Entry, category?: string) {
@@ -79,7 +110,10 @@ export function buildResume(
     const role = job
       ? profile?.roles?.find((p) => p.name === name && item.startDate?.startsWith(p.start))
       : undefined;
-    const project = !job ? profile?.selected?.find((p) => p.match === name) : undefined;
+    const project = job
+      ? undefined
+      : (profile?.selected?.find((p) => p.match === name) ??
+        profile?.projects?.find((p) => p.match === name));
     const short = project?.short || name;
     const id = slug(item.id == null ? short : String(item.id)) || String(idx + 1);
     const base = local
@@ -103,6 +137,7 @@ export function buildResume(
       role,
       project,
       ...dates(item, job, now),
+      milestones: !job && 'custom' in item ? milestones(item.custom) : [],
       summary: item.summary?.trim() || item.description?.trim() || '',
       position: item.position?.trim() || '',
       link: safeUrl(item.url),
@@ -159,6 +194,7 @@ export function buildResume(
     data,
     basics,
     profile,
+    palette,
     local,
     work,
     projects,

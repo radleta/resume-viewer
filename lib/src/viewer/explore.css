@@ -1,10 +1,5 @@
 :where(.rv) .night,
 :where(.rv) .demo-poster {
-  --dusk: #112440;
-  --foam: #74ecda;
-  background:
-    radial-gradient(ellipse at 67% 98%, #16497e 0%, transparent 61%),
-    linear-gradient(121deg, #0d1e35, #11294a 75%, #0d213b);
   color: #fafbfd;
 }
 :where(.rv) .night {
@@ -33,19 +28,19 @@
   font-weight: 426;
 }
 :where(.rv) .night .segment {
-  color: #d0e4ff;
-  background: #132e50;
-  border-color: #45607e;
+  color: var(--career-0);
+  background: var(--btn-surface);
+  border-color: var(--curve-guide);
 }
 :where(.rv) .night .segment > * {
-  color: #d8e7fd;
+  color: var(--career-0);
 }
 :where(.rv) .night .segment > .chosen {
-  color: #102e51;
-  background: #f1f7ff;
+  color: #102746;
+  background: #f8fafc;
 }
 :where(.rv) .night .segment > a:hover:not(.chosen) {
-  background: #29486b;
+  background: var(--curve-glow);
 }
 :where(.rv) .night :focus-visible {
   outline-color: #9ad7ff;
@@ -60,7 +55,7 @@
   overflow: visible;
 }
 :where(.rv) .plot.full {
-  height: clamp(225px, 21cqw, 290px);
+  height: clamp(265px, min(42vh, 32vw), 380px);
   margin: 20px 0 10px;
 }
 :where(.rv) .plot.poster {
@@ -71,12 +66,13 @@
   cursor: pointer;
 }
 :where(.rv) .plot.full > svg {
+  overflow: hidden;
   pointer-events: none;
 }
 :where(.rv) .plot g[data-near] .arc-fill {
   opacity: 0.14;
 }
-:where(.rv) .plot g[data-near] rect {
+:where(.rv) .plot g[data-near] .diamond {
   stroke: #fff;
   stroke-width: 2;
 }
@@ -135,29 +131,35 @@
   letter-spacing: 0;
 }
 :where(.rv) .plot .tick {
-  color: #b7cce8;
+  color: var(--slate);
 }
 :where(.rv) .plot .peak {
   max-width: 58%;
   text-overflow: ellipsis;
   overflow: hidden;
-  color: #e0edff;
+  color: var(--career-0);
   font-weight: 525;
-  background: #102845b8;
+  text-shadow:
+    0 1px 3px var(--curve-ground),
+    0 -1px 4px var(--curve-ground);
   padding: 2px 6px;
   border-radius: 4px;
   pointer-events: auto;
 }
-:where(.rv) .plot .peak.featured,
+:where(.rv) .plot .peak.featured {
+  color: var(--curve-selected);
+}
 :where(.rv) .plot .peak:hover {
-  color: var(--foam);
-  background: #112645;
+  background: var(--btn-surface);
+  color: #fff;
 }
 :where(.rv) .plot.poster .tick {
   font-size: 11px;
 }
 :where(.rv) .legend {
-  color: #c2d5f4;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--slate);
   font-size: 14px;
 }
 :where(.rv) .legend > div {
@@ -176,10 +178,10 @@
   border-left: 1px solid #4b6790;
 }
 :where(.rv) .legend i {
-  background: #7daeff;
+  background: var(--foam);
 }
 :where(.rv) .legend .project i {
-  background: #edbf7a;
+  background: var(--project-ink);
 }
 :where(.rv) .below-chart {
   display: grid;
@@ -832,7 +834,6 @@
     letter-spacing: 0.04em;
   }
   :where(.rv) .plot.full {
-    height: clamp(175px, 51cqw, 255px);
     margin: 10px 0 5px;
   }
   :where(.rv) .plot .tick {

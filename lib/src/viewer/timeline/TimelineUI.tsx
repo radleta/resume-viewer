@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useViewer, useViewerLayoutEffect } from '../ViewerHook';
-import { type Entry, normalize } from '../ResumeModel';
+import { type Dated, type Entry, normalize } from '../ResumeModel';
 import { IconUI } from '../IconUI';
 import { ToolUI, EmptyUI, IdentityUI } from '../CommonUI';
 import { BadgeUI, TagsUI } from '../EntryUI';
@@ -8,15 +8,17 @@ import { dateRange, timelineState, visible } from './TimelineModel';
 import { useLanding } from '../visualizer/LandingHook';
 import MovieUI from '../visualizer/MovieUI';
 import { LandscapeUI } from './LandscapeUI';
+import { ProjectSpanUI, ProjectInspectUI } from './ProjectInspectUI';
 
 export default function TimelineUI() {
   const { resume, route, link, update, detail, navigate, opening } = useViewer();
   const { items, rows, entry: r, range, span, shown, trace } = timelineState(resume, route.params);
+  const [projectGroup, setProjectGroup] = useState<Dated[]>();
   const [query, setQuery] = useState('');
   const [cinema, setCinema] = useState<'play' | 'explore' | null>(() =>
     items.length &&
     !opening.played &&
-    Object.keys(route.params).length === 0 &&
+    Object.keys(route.params).every((key) => key === 'range' && route.params.range === 'years') &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'play'
       : null,
@@ -33,7 +35,10 @@ export default function TimelineUI() {
   const pick = (row: Entry) =>
     update({
       item: row.key,
-      range: row.start === null || (range === 'recent' && !visible(row, span)) ? 'all' : range,
+      range:
+        row.start === null || ((range === 'recent' || range === 'years') && !visible(row, span))
+          ? 'all'
+          : range,
       detail: null,
     });
   function step(direction: number) {
@@ -115,13 +120,16 @@ export default function TimelineUI() {
     );
   const [from, to] = dateRange(items);
   const closeDates = span[1] - span[0] < 0.5 && items.every((e) => !e.job && e.day);
-  const when = (row: Entry) =>
-    closeDates && row.day && row.start !== null ? row.day + ', ' + Math.floor(row.start) : row.date;
   const controls = [
     ['all', closeDates ? 'All dates' : 'All years'],
-    ['recent', 'Last 10 years'],
+    ['recent', '10 years'],
+    ['years', 'Recent years'],
     ['focus', 'Focus'],
-  ].filter(([key]) => key === 'all' || (key === 'recent' ? to - from > 10 : r.start != null));
+  ].filter(
+    ([key]) =>
+      key === 'all' ||
+      (key === 'recent' ? to - from > 10 : key === 'years' ? to - from > 3 : r.start != null),
+  );
   const years = Array.from(new Set([Math.floor(span[0]), Math.floor(span[1] - 0.00001)])).join(
     ' – ',
   );
@@ -130,7 +138,7 @@ export default function TimelineUI() {
   const examples = (r.item.highlights || [])
     .filter((line) => line.trim() && line !== body)
     .slice(0, 2);
-  const projects = items.some((i) => !i.job);
+  const projects = shown.filter((i) => !i.job);
   function reveal() {
     const current = card.current;
     if (!current) return;
@@ -170,7 +178,7 @@ export default function TimelineUI() {
                 <b>{e.short}</b>
                 {e.position && <span>{e.position}</span>}
               </span>
-              <span className="event-date">{when(e)}</span>
+              <span className="event-date">{e.date}</span>
             </a>
           ))}
         </>
@@ -179,9 +187,22 @@ export default function TimelineUI() {
   }
   return (
     <main className="line-view">
+      {projectGroup && (
+        <ProjectInspectUI
+          entries={projectGroup}
+          close={() => setProjectGroup(undefined)}
+          choose={(item) => {
+            setProjectGroup(undefined);
+            setQuery('');
+            navigate(pick(item));
+            requestAnimationFrame(reveal);
+          }}
+        />
+      )}
       {cinema && !!items.length && (
         <MovieUI
           entries={items}
+          recent={range === 'years'}
           selected={items.find((item) => item === r)}
           play={cinema === 'play'}
           close={(item, show, origin, rate = 1) => {
@@ -230,7 +251,8 @@ export default function TimelineUI() {
                     type="button"
                     aria-label={played ? 'Replay timeline' : 'Play timeline'}
                     onClick={() => {
-                      if (range !== 'all') navigate(update({ range: 'all' }), true);
+                      if (range !== 'all' && range !== 'years')
+                        navigate(update({ range: 'all' }), true);
                       setCinema('play');
                     }}
                   >
@@ -248,6 +270,7 @@ export default function TimelineUI() {
                     <a
                       key={key}
                       href={update({ range: key, item: r.key })}
+                      title={key === 'years' ? 'Last three calendar years' : undefined}
                       className={range === key ? 'chosen' : ''}
                       aria-current={range === key}
                       onClick={() => setQuery('')}
@@ -267,11 +290,13 @@ export default function TimelineUI() {
                   selected={r.start === null ? undefined : items.find((e) => e === r)}
                   span={span}
                   variant="full"
+                  onProjects={(keys) => setProjectGroup(items.filter((r) => keys.includes(r.key)))}
                   onPick={(key) => {
                     const entry = resume.byKey.get(key);
                     if (entry) {
                       setQuery('');
                       navigate(pick(entry));
+                      if (!entry.job) requestAnimationFrame(reveal);
                     }
                   }}
                 />
@@ -283,7 +308,7 @@ export default function TimelineUI() {
                       <i /> Roles
                     </span>
                   )}
-                  {projects && (
+                  {projects.length > 0 && (
                     <span className="legend-item project">
                       <i /> Projects
                     </span>
@@ -292,11 +317,23 @@ export default function TimelineUI() {
                     {shown.length} dated {shown.length === 1 ? 'entry' : 'entries'} in view
                   </small>
                 </div>
+                {projects.length > 1 && (
+                  <button
+                    className="show-projects"
+                    aria-haspopup="dialog"
+                    type="button"
+                    onClick={() => setProjectGroup(projects)}
+                  >
+                    Explore {projects.length} projects
+                  </button>
+                )}
                 <span>
-                  {projects ? 'Diamonds mark project starts. ' : ''}
-                  {shown.some((e) => e.job && (e.start < span[0] || e.stop > span[1]))
-                    ? 'Arrows show roles continuing beyond this view.'
-                    : 'Select an entry or use the arrows.'}
+                  {projects.length ? 'Diamonds mark projects. ' : ''}
+                  {shown.some((e) => e.start < span[0] || e.stop > span[1])
+                    ? 'Arrows show work continuing beyond this view.'
+                    : shown.some((e) => e.open)
+                      ? 'Arrows show ongoing work.'
+                      : 'Select an entry or use the arrow keys.'}
                 </span>
               </div>
             </>
@@ -313,7 +350,7 @@ export default function TimelineUI() {
           <div className="spot-top">
             <div>
               <BadgeUI entry={r} />
-              <span className="when">{when(r)}</span>
+              <span className="when">{r.date}</span>
             </div>
             {!!items.length && (
               <div className="step">
@@ -334,6 +371,7 @@ export default function TimelineUI() {
           </div>
           <h2>{r.short}</h2>
           {sub && <p className="role">{sub}</p>}
+          <ProjectSpanUI entry={r} />
           {body && <p className="copy">{body}</p>}
           {examples.length > 0 && (
             <ul className="entry-examples">

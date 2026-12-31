@@ -100,9 +100,14 @@ describe('calendar dates', () => {
     for (const value of ['2025-02-29', '2024-00', '2024-13', '2024-01-32', 'yesterday'])
       expect(calendar(value)).toBeNull();
   });
-  it('does not manufacture a start date or an ongoing project', () => {
+  it('keeps projects open unless the author supplies an end date', () => {
     expect(dates({ startDate: '2014-05-01' }, true, 2026).date).toBe('May 2014 – Present');
-    expect(dates({ startDate: '2014' }, false, 2026).stop).toBe(2014);
+    expect(dates({ startDate: '2014' }, false, 2026)).toMatchObject({
+      open: true,
+      stop: 2026,
+      date: '2014 – Present',
+    });
+    expect(dates({ startDate: '2014' }, 'background', 2026).date).toBe('2014');
     expect(dates({ endDate: '2014' }, true, 2026)).toMatchObject({
       date: 'Until 2014',
       start: null,
@@ -149,6 +154,7 @@ describe('resume index and timeline', () => {
           projects: [10, 13, 16].map((day) => ({
             name: 'Clip ' + day,
             startDate: '2025-10-' + day,
+            endDate: '2025-10-' + day,
           })),
         }),
       ),

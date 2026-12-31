@@ -43,7 +43,8 @@ const common = {
   client: optionalText,
 };
 const work = BaseWorkSchema.extend(common);
-const project = BaseProjectSchema.extend(common);
+// Ignore unrecognized display hints without invalidating the document.
+const project = BaseProjectSchema.extend({ ...common, custom: z.unknown().optional() });
 const skill = BaseSkillSchema.extend({ name: optionalText, keywords: tags, ...period });
 export const sections = {
   education: 'Education',
@@ -86,6 +87,7 @@ const detail = z.object({
 const extra = z.array(detail).nullish();
 const schema = z.object({
   basics,
+  custom: z.unknown().optional(),
   work: z.array(work).nullish(),
   projects: z.array(project).nullish(),
   skills: z.array(skill).nullish(),

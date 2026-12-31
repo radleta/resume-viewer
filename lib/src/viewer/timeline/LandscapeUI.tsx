@@ -1,16 +1,17 @@
-import { useRef, useState, type ReactNode, type MouseEvent } from 'react';
+import { memo, useId, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { hitTest, type Target } from './TargetModel';
 import { useViewerLayoutEffect } from '../ViewerHook';
 import {
-  arc,
   dateRange,
-  projectLayout,
   layout,
-  round,
+  projection,
   type ChartVariant,
   type EventPoint,
   type WindowRange,
 } from './TimelineModel';
+import { arrow, diamond, drawTracks, smooth, type Track } from './CurveModel';
+import { ChartLabelsUI } from './ChartLabelsUI';
+import { MovieTrackUI, type Playback } from '../visualizer/MovieTrackUI';
 
 type PlotProps = {
   records: EventPoint[];
@@ -18,214 +19,192 @@ type PlotProps = {
   selected?: EventPoint;
   span?: WindowRange;
   onPick?: (key: string) => void;
+  onProjects?: (keys: string[]) => void;
+  playback?: Playback;
 };
-interface Peak {
-  x: number;
-  y: number;
-  r: EventPoint;
-}
+type Strand = Track<EventPoint>;
+const InkUI = memo(function InkUI({
+  track,
+  active,
+  near,
+  wake,
+}: {
+  track: Strand;
+  active: boolean;
+  near: boolean;
+  wake: string;
+}) {
+  const { item, fill, fibers, outline } = track;
+  return (
+    <g
+      data-id={item.key}
+      data-open={!!item.open}
+      data-near={near || undefined}
+      className={(item.job ? 'role-arc' : 'project-arc') + (active ? ' active' : '')}
+    >
+      <path className="arc-fill" d={fill} fill="currentColor" opacity={active ? 0.085 : 0.045} />
+      <path
+        className="arc-thread"
+        d={fibers}
+        stroke="currentColor"
+        strokeWidth=".8"
+        opacity={item.job ? 0.38 : 0.46}
+        clipPath={item.job || !wake ? undefined : `url(#${wake})`}
+      />
+      <path
+        className="arc-target"
+        d={outline}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth={near ? 3 : active ? 2.65 : item.open ? 2.25 : item.job ? 1.65 : 1.7}
+      />
+    </g>
+  );
+});
 
-export function LandscapeUI({ records, variant, selected, span, onPick }: PlotProps) {
+export function LandscapeUI({
+  records,
+  variant,
+  selected,
+  span,
+  onPick,
+  onProjects,
+  playback,
+}: PlotProps) {
   const plot = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(1000);
+  const [size, setSize] = useState({ width: 1000, height: 0 });
   const [near, setNear] = useState<string>();
+  const [groupLabel, setGroupLabel] = useState<string>();
   const [choices, setChoices] = useState<string[]>([]);
   const hover = useRef<string | undefined>(undefined);
   const press = useRef<string[] | undefined>(undefined);
-  const targets: Target[] = [];
+  const id = useId().replace(/[^a-z0-9_-]/gi, '');
+  const frame = playback?.frame;
+  const wake = frame ? id + '-lag' : '';
+  const light = id + '-light';
   useViewerLayoutEffect(() => {
-    const frame = plot.current?.closest('.cinema-scene') || plot.current?.closest('.rv');
-    if (!frame) return;
-    // A personal host can hide the mount until onReady. A zero-width
-    // mount is pending layout, not a phone. Use the viewport until visible.
-    const resize = () =>
-      setWidth(frame.clientWidth || frame.ownerDocument.documentElement.clientWidth);
-    const observer = new ResizeObserver(resize);
-    resize();
-    observer.observe(frame);
+    const box = plot.current!;
+    function measure() {
+      const width = box.clientWidth,
+        height = box.clientHeight;
+      if (width && height)
+        setSize((prev) =>
+          prev.width === width && prev.height === height ? prev : { width, height },
+        );
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    measure();
     return () => observer.disconnect();
   }, []);
-  const chart = layout(
-    span || dateRange(records),
-    width,
-    variant,
-    records.length > 0 && records.every((r) => !r.job),
-    records,
-  );
-  const { w, h, y, gap, narrow, mini, full, lo, hi, x, ticks, projectY, onlyProjects } = chart;
-  const roles = records
-    .filter((r) => (r.job ? r.stop : r.start) >= lo && r.start <= hi)
-    .sort((a, b) => b.stop - b.start - (a.stop - a.start));
-  const projects = roles.some((r) => !r.job);
-  const blue = mini ? '#386fc4' : '#70a9ff',
-    accent = mini ? '#104fab' : '#74ecda';
-  const under = mini ? '#91b0cf' : '#a8c6f3';
-  const paths: ReactNode[] = [],
-    markers: ReactNode[] = [],
-    points: Peak[] = [];
-  const placeProject = projectLayout(chart);
-  const colors = [
-    blue,
-    mini ? '#3666a5' : '#b3cafa',
-    mini ? '#698ed0' : '#4d8bff',
-    mini ? '#234aaa' : '#84c9ff',
-  ];
-  roles.forEach((r, i) => {
-    const active = selected === r;
-    const id = full ? r.key : undefined;
-    const color = active ? accent : colors[i % 4];
-    const hovered = !!onPick && r.key === near;
-    if (!r.job) {
-      if (mini && !onlyProjects) return;
-      const { stamp, cx, cy } = placeProject(Math.max(lo, r.start));
-      const ink = mini ? '#355d9b' : active ? accent : '#e0bb7c';
-      if (onPick) targets.push({ key: r.key, path: [[cx, cy]] });
-      markers.push(
-        <g key={r.key} data-id={id} data-near={hovered || undefined} className="project-point">
-          <line x1={stamp} y1={projectY} x2={cx} y2={cy} opacity=".65" stroke={ink} />
-          <rect
-            x={cx - (onlyProjects ? 5.5 : 3.8)}
-            y={cy - (onlyProjects ? 5.5 : 3.8)}
-            width={onlyProjects ? 11 : 7.6}
-            height={onlyProjects ? 11 : 7.6}
-            rx="1.3"
-            transform={`rotate(45 ${cx} ${cy})`}
-            fill={ink}
-          />
-          <circle cx={cx} cy={cy} r={onlyProjects ? 17 : 7} fill="transparent" />
+  const { chart, tracks } = useMemo(() => {
+    const domain = span || dateRange(records);
+    const inView = records.filter((r) => r.stop >= domain[0] && r.start <= domain[1]);
+    const onlyProjects = inView.length > 0 && inView.every((r) => !r.job);
+    const chart = layout(domain, size.width, variant, onlyProjects, inView, size.height);
+    return { chart, tracks: drawTracks(chart, inView) };
+  }, [records, size, span, variant]);
+  const { w, h, y, x, lo, hi, gap, mini, onlyProjects } = chart;
+  const { k, tx, tip, clip, screen, date } = projection(chart, frame);
+  const pickable = !!onPick && !frame;
+  const tickLines = chart.ticks.map((t) => t.year);
+  const ink = [],
+    caps = [];
+  for (const [i, t] of tracks.entries()) {
+    const { edge, item, point, items } = t;
+    const active = !!selected && items.includes(selected);
+    const close = !!near && items.some((r) => r.key === near);
+    const color = close
+      ? 'var(--curve-hover)'
+      : active
+        ? 'var(--curve-selected)'
+        : !item.job
+          ? 'var(--project-ink)'
+          : item.open
+            ? 'var(--foam)'
+            : `var(--career-${i % 3})`;
+    if (!point)
+      ink.push(
+        <g key={item.key} color={color}>
+          <InkUI track={t} active={active} near={close} wake={wake} />
         </g>,
       );
-      if (active || onlyProjects) points.push({ x: cx, y: cy, r });
-      return;
-    }
-    const { a, b, length, left, right, h0, h1, path, cx, cy, point } = arc(chart, r, i);
-    if (onPick)
-      targets.push({ key: r.key, path: Array.from({ length: 41 }, (_, j) => point(j / 40)) });
-    const layers = mini ? 5 : length < 75 ? 5 : 16;
-    paths.push(
+    if (item.start > date + 1e-8) continue;
+    const a = screen(edge.a),
+      b = screen(edge.b);
+    const chapter = playback?.movie.byKey.get(item.key);
+    const appear = frame && chapter && !item.job ? smooth((frame.ms - chapter.at) / 265) : 1;
+    const size = mini ? 2.2 : variant === 'poster' ? 3.6 : 5;
+    const end = item.open ? tip : 1;
+    const angle = edge.right ? 0 : (Math.atan2(edge.slope, k) * 180) / Math.PI;
+    caps.push(
       <g
-        key={r.key}
-        data-id={id}
-        data-near={hovered || undefined}
-        className={'role-arc' + (active ? ' active' : '')}
+        key={item.key}
+        data-id={item.key}
+        color={color}
+        className={item.job ? 'arc-ends' : 'project-point'}
+        data-near={close || undefined}
       >
-        <path
-          className="arc-fill"
-          pointerEvents="none"
-          d={path(1) + `L${b} ${y}H${a}Z`}
-          fill={color}
-          opacity={active ? 0.085 : 0.045}
-        />
-        {Array.from({ length: layers }, (_, j) => {
-          const f = 1 - j / layers;
-          return (
-            <path
-              className="arc-thread"
-              key={j}
-              d={path(f)}
-              fill="none"
-              stroke={color}
-              strokeWidth={j === 0 ? (active ? 2.4 : mini ? 2.3 : 1.5) : 0.8}
-              opacity={j === 0 ? (active ? 1 : 0.94) : round(0.1 + 0.45 * f)}
-            />
-          );
-        })}
-        <path
-          className="arc-target"
-          d={path(1)}
-          stroke={hovered ? '#eef9ff' : active ? accent : 'none'}
-          vectorEffect="non-scaling-stroke"
-          strokeWidth={hovered ? 3 : 1.8}
-          fill="none"
-        />
+        {edge.left ? (
+          <path
+            transform={`translate(${a} ${edge.startY}) scale(-1 1)`}
+            d={arrow(6, 8)}
+            stroke="currentColor"
+            strokeWidth={1.5}
+          />
+        ) : item.job ? (
+          <circle cx={a} cy={y} r={mini ? 1.8 : 3} fill="currentColor" />
+        ) : (
+          <path
+            d={diamond(0, 0, size)}
+            transform={`translate(${a} ${y}) scale(${appear})`}
+            className="diamond"
+            fill="currentColor"
+          />
+        )}
+        {!point &&
+          date >= Math.min(hi, item.stop) - 1e-8 &&
+          (edge.right || item.open ? (
+            end > 0 && (
+              <path
+                className={item.open && !edge.right ? 'continuation' : 'beyond'}
+                data-for={item.key}
+                transform={`translate(${b} ${edge.endY}) rotate(${angle}) scale(${end})`}
+                d={arrow(mini ? 5 : item.job ? 10 : 8, mini ? 7 : 13)}
+                stroke="currentColor"
+                strokeWidth={mini ? 1.65 : 2.1}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            )
+          ) : (
+            <circle cx={b} cy={y} r={mini ? 1.6 : item.job ? 3 : 2.35} fill="currentColor" />
+          ))}
       </g>,
     );
-    const cap = (xx: number, v: number, sign: number) => (
-      <path
-        d={`M${xx - sign * 8} ${round(y - v - 5)}l${sign * 8} 5 ${-sign * 8} 5`}
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-      />
-    );
-    if (active || length > 26 || mini || left || right)
-      markers.push(
-        <g key={r.key} data-id={id} className="arc-ends">
-          {left ? cap(a, h0, -1) : <circle cx={a} cy={y} r={active ? 5 : 3.1} fill={color} />}
-          {right ? cap(b, h1, 1) : <circle cx={b} cy={y} r={active ? 4 : 2.3} fill={color} />}
-        </g>,
-      );
-    points.push({ x: cx, y: cy, r });
-  });
-  const labels: ReactNode[] = [],
-    placed: { x: number; y: number; w: number; label: string }[] = [];
-  const pxWidth = Math.max(1, Math.min(width * 0.875, 1170));
-  if (full)
-    for (const point of points.sort(
-      (a, b) => Number(b.r === selected) - Number(a.r === selected),
-    )) {
-      const active = point.r === selected;
-      if (!active && !onlyProjects && (narrow || !point.r.job)) continue;
-      const limit = onlyProjects && narrow ? 16 : narrow ? 23 : 21;
-      const title = point.r.short.split('/')[0];
-      const label = title.slice(0, limit) + (title.length > limit ? '…' : '');
-      const size = Math.min(0.58 * w, ((label.length * 7.6 + 22) * w) / pxWidth);
-      const cx = Math.min(w - size / 2, Math.max(size / 2, point.x)),
-        cy = Math.max(
-          narrow && !onlyProjects ? 16 : 18,
-          narrow && !onlyProjects
-            ? 16
-            : (point.r.job || onlyProjects ? point.y : y - 20) - (onlyProjects && narrow ? 32 : 21),
-        );
-      if (
-        !active &&
-        (placed.length >= 6 ||
-          placed.some(
-            (t) =>
-              t.label === label ||
-              (Math.abs(t.x - cx) < (size + t.w) / 2 + 18 && Math.abs(t.y - cy) < 45),
-          ))
-      )
-        continue;
-      placed.push({ x: cx, y: cy, w: size, label });
-      labels.push(
-        <span
-          className={'peak' + (active ? ' featured' : '')}
-          key={point.r.key}
-          data-id={point.r.key}
-          style={{ left: (cx / w) * 100 + '%', top: (cy / h) * 100 + '%' }}
-        >
-          {label}
-        </span>,
-      );
-      if (active)
-        markers.push(
-          <g className="focus-point" key="focus" pointerEvents="none">
-            <path
-              d={`M${round(point.x)} ${round(cy + 12)}L${round(point.x)} ${round(point.y)}`}
-              stroke={accent}
-              strokeDasharray="3 3"
-            />
-            <circle
-              cx={point.x}
-              cy={point.y}
-              r="10"
-              stroke={accent}
-              strokeWidth=".9"
-              fill={accent}
-              fillOpacity=".16"
-            />
-            <circle cx={point.x} cy={point.y} fill={accent} r="4" />
-          </g>,
-        );
-    }
-  const smallTicks = [];
-  if (full && hi - lo < 160) for (let i = Math.ceil(lo); i < hi; i++) smallTicks.push(i);
+  }
+  // Use the identical Bézier for drawing and hit testing. Save the candidate
+  // at press time so an advancing line cannot get away before release.
   function candidates(e: MouseEvent<HTMLDivElement>, touch = false) {
     const label = (e.target as Element).closest<HTMLElement>('.peak');
-    if (label?.dataset.id && !touch) return [label.dataset.id];
+    if (label?.dataset.id) return [label.dataset.id];
     const rect = e.currentTarget.getBoundingClientRect();
-    const marks = hitTest(
+    const targets: Target[] = [];
+    for (const { item, items, edge, point } of tracks) {
+      if (item.start > date + 1e-8 || screen(edge.a) > w + 24 || screen(edge.b) < -24) continue;
+      const path: Target['path'] = [];
+      if (point) path.push([screen(edge.a), y]);
+      else {
+        for (let j = 0; j <= 48; j++) {
+          const [px, py] = edge.point(j / 48);
+          if (screen(px) > clip + 0.1) break;
+          path.push([screen(px), py]);
+        }
+        if (date < item.stop) path.push([screen(x(date)), edge.height(x(date))]);
+      }
+      if (path.length) for (const r of items) targets.push({ key: r.key, path });
+    }
+    return hitTest(
       targets,
       e.clientX - rect.left,
       e.clientY - rect.top,
@@ -234,52 +213,54 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
       hover.current,
       touch,
     );
-    if (touch && label?.dataset.id) {
-      // Native touch adjustment can target a label even outside its box.
-      const box = label.getBoundingClientRect();
-      if (
-        e.clientX >= box.left &&
-        e.clientX <= box.right &&
-        e.clientY >= box.top &&
-        e.clientY <= box.bottom
-      )
-        return [label.dataset.id, ...marks.filter((m) => m !== label.dataset.id)];
-    }
-    return marks;
   }
-  const hint = near && roles.find((r) => r.key === near);
+  function highlight(key?: string, label?: string) {
+    if (label !== groupLabel) setGroupLabel(label);
+    if (key !== hover.current) {
+      hover.current = key;
+      setNear(key);
+    }
+  }
+  function select(items: EventPoint[]) {
+    if (!items.length) return;
+    highlight();
+    if (onProjects && !items[0].job && (items.length > 1 || frame))
+      onProjects(items.map((r) => r.key));
+    else onPick?.(items[0].key);
+  }
+  const hint = near && records.find((r) => r.key === near);
   const adjacent =
     selected && choices.includes(selected.key)
-      ? roles.filter((r) => r !== selected && choices.includes(r.key))
+      ? records.filter((r) => r !== selected && choices.includes(r.key))
       : [];
-  // The searchable entry list is the equivalent keyboard and screen-reader UI.
+  const className = `plot ${variant}${onlyProjects ? ' project-dates' : ''}${frame ? ' cinema-track' : ''}`;
   return (
     <>
       <div
         ref={plot}
-        className={'plot ' + variant + (onlyProjects ? ' project-dates' : '')}
-        aria-hidden="true"
+        className={className}
+        aria-hidden={onPick ? undefined : true}
         data-targeted={hint ? true : undefined}
         onPointerMove={
-          onPick
+          pickable
             ? (e) => {
-                if (e.pointerType === 'touch' || e.buttons) return;
-                const key = candidates(e)[0];
-                if (key !== hover.current) {
-                  hover.current = key;
-                  setNear(key);
-                }
+                if (
+                  e.pointerType === 'touch' ||
+                  e.buttons ||
+                  (e.target as Element).closest('button')
+                )
+                  return;
+                highlight(candidates(e)[0]);
               }
             : undefined
         }
-        onPointerLeave={() => {
-          hover.current = undefined;
-          setNear(undefined);
-        }}
+        onPointerLeave={() => highlight()}
         onPointerDown={
           onPick
             ? (e) => {
-                press.current = candidates(e, e.pointerType !== 'mouse');
+                press.current = (e.target as Element).closest('button')
+                  ? undefined
+                  : candidates(e, e.pointerType !== 'mouse');
               }
             : undefined
         }
@@ -292,74 +273,71 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
                 const direct = (e.target as Element).closest<HTMLElement>('[data-id]')?.dataset.id;
                 const hits = direct && !e.detail ? [direct] : press.current || candidates(e);
                 press.current = undefined;
-                if (hits.length) {
-                  setChoices(hits);
-                  onPick(hits[0]);
-                }
+                const entry = records.find((p) => p.key === hits[0]);
+                if (!entry) return;
+                setChoices(hits);
+                const cohort = tracks.find((t) => t.items.includes(entry))!;
+                select(cohort.items);
               }
             : undefined
         }
       >
         <svg
+          aria-hidden="true"
           viewBox={`0 0 ${w} ${h}`}
           preserveAspectRatio="none"
-          data-domain={x.domain().join(' ')}
-          data-range={x.range().join(' ')}
+          fill="none"
+          data-domain={lo + ' ' + hi}
+          data-range={gap + ' ' + (w - gap)}
         >
-          <g className="graduations" stroke={under}>
-            {ticks.map(({ year }) => (
-              <line
-                key={year}
-                x1={x(year)}
-                y1="25"
-                x2={x(year)}
-                y2={h - 12}
-                strokeWidth=".85"
-                opacity=".16"
-              />
-            ))}
-            {smallTicks.map((i) => (
-              <line key={'tick-' + i} x1={x(i)} x2={x(i)} y1={y - 3} y2={y + 4} opacity=".46" />
-            ))}
-            <line
-              className="baseline"
-              x1={gap * 0.52}
-              x2={w - gap * 0.52}
-              y1={y}
-              y2={y}
-              strokeWidth="1.1"
-              opacity=".65"
-            />
-            {full && projects && !onlyProjects && (
-              <line
-                x1={gap * 0.52}
-                x2={w - gap * 0.52}
-                y1={projectY}
-                y2={projectY}
-                strokeWidth=".9"
-                opacity=".4"
-                strokeDasharray="2 5"
-              />
-            )}
+          {frame && (
+            <defs>
+              <clipPath id={id + '-date'}>
+                <rect width={Math.max(0, clip)} height={h} />
+              </clipPath>
+              <clipPath id={wake}>
+                <rect width={Math.max(0, x(frame.inner) + tip * 5)} height={h} />
+              </clipPath>
+              <radialGradient id={light}>
+                <stop stopColor="var(--project-ink)" stopOpacity=".62" />
+                <stop offset="1" stopColor="var(--foam)" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+          )}
+          <g className="graduations" stroke="var(--curve-guide)">
+            {!mini &&
+              tickLines.map((t) => (
+                <line
+                  key={t}
+                  x1={screen(x(t))}
+                  x2={screen(x(t))}
+                  y1={24}
+                  y2={h - (chart.full ? 35 : 18)}
+                  strokeDasharray="2 5"
+                  opacity=".21"
+                />
+              ))}
+            <line className="baseline" x1="0" y1={y} x2={w} y2={y} opacity=".55" />
           </g>
-          {paths}
-          {markers}
+          <g clipPath={frame ? `url(#${id}-date)` : undefined}>
+            <g transform={`translate(${tx} 0) scale(${k} 1)`}>{ink}</g>
+          </g>
+          {caps}
+          {playback && (
+            <MovieTrackUI chart={chart} tracks={tracks} playback={playback} light={light} />
+          )}
         </svg>
-        {!mini &&
-          ticks.map(({ year, label }) => (
-            <span
-              key={year}
-              className="tick"
-              style={{ left: (x(year) / w) * 100 + '%', top: ((y + 18) / h) * 100 + '%' }}
-            >
-              {label}
-            </span>
-          ))}
-        {labels}
+        <ChartLabelsUI
+          chart={chart}
+          tracks={tracks}
+          selected={selected}
+          frame={frame}
+          onSelect={pickable ? select : undefined}
+          highlight={highlight}
+        />
         {hint && (
-          <span className="plot-hint">
-            {hint.short}
-            {hint.position ? ' · ' + hint.position : ''} · {hint.date}
+          <span className="plot-hint" aria-hidden="true">
+            {groupLabel || [hint.short, hint.position, hint.date].filter(Boolean).join(' · ')}
           </span>
         )}
       </div>
@@ -379,9 +357,9 @@ export function LandscapeUI({ records, variant, selected, span, onPick }: PlotPr
             <option value="" disabled>
               Choose a nearby entry
             </option>
-            {adjacent.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.short} · {s.position || s.date}
+            {adjacent.map((r) => (
+              <option key={r.key} value={r.key}>
+                {r.short} · {r.position || r.date}
               </option>
             ))}
           </select>

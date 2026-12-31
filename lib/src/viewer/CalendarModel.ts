@@ -37,26 +37,48 @@ export function today() {
   return calendar(new Date().toISOString().slice(0, 10))!.at;
 }
 
+type Period = { startDate?: string | null; endDate?: string | null };
+
+export function dateLabel(value: NonNullable<ReturnType<typeof calendar>>, precise = true) {
+  return precise && value.day ? value.day + ', ' + value.year : value.label;
+}
+
+// Only a supplied end closes a dated contribution. A missing start is
+// different from a same-day contribution and never creates a job interval.
 export function dates(
-  item: { startDate?: string | null; endDate?: string | null },
-  job: boolean,
+  item: Period,
+  job: boolean | 'background',
   now = today(),
-) {
+): { start: number | null; stop: number | null; open: boolean; day?: string; date: string } {
   const from = calendar(item.startDate),
     to = calendar(item.endDate);
-  const invalidEnd = !!item.endDate?.trim() && !to;
-  const reversed = !!(from && to && from.at > to.at);
-  const open = !!(job && from && !to && !invalidEnd && from.at <= now);
-  const start = from && !invalidEnd && !reversed ? from.at : null;
-  const stop = start === null ? null : (to?.at ?? (open ? now : start));
-  let date = 'Date not listed';
-  if (reversed || invalidEnd || (!from && item.startDate?.trim())) date = 'Check dates';
-  else if (!from && to) date = 'Until ' + to.label;
-  else if (from) {
-    date = from.label;
-    if (open) date += ' – Present';
-    else if (to && to.label !== from.label) date += ' – ' + to.label;
-    else if (!to && job) date = 'From ' + date;
+  const project = job === false;
+  const label = (value: NonNullable<typeof from>) => dateLabel(value, project);
+  const empty = { start: null, stop: null, open: false, day: undefined };
+  const samePeriod = !!(from && to && item.startDate?.startsWith(item.endDate! + '-'));
+  if (
+    (!from && (project ? item.startDate !== undefined : item.startDate?.trim())) ||
+    (!to && (project ? item.endDate !== undefined : item.endDate?.trim())) ||
+    (from && to && from.at > to.at && !samePeriod)
+  )
+    return { ...empty, date: 'Check dates' };
+  if (!from) {
+    if (project && to)
+      return {
+        start: to.at,
+        stop: to.at,
+        day: to.day,
+        open: false,
+        date: 'Completed ' + label(to),
+      };
+    return { ...empty, date: to ? 'Until ' + label(to) : 'Date not listed' };
   }
-  return { date, start, stop, open, day: from?.day };
+  if (!to && project && from.at > now) return { ...empty, date: 'From ' + label(from) };
+  const open = job !== 'background' && !to && from.at <= now;
+  const stop = to ? Math.max(from.at, to.at) : open ? now : from.at;
+  let date = label(from);
+  if (open) date += ' – Present';
+  else if (to && label(to) !== date && (project || !samePeriod)) date += ' – ' + label(to);
+  else if (!to && job === true) date = 'From ' + date;
+  return { date, start: from.at, stop, open, day: from.day };
 }

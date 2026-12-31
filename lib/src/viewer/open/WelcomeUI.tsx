@@ -31,13 +31,15 @@ function exampleEvents(example?: Example) {
     ? example.work.map(([startDate, endDate]) => ({ startDate, endDate }))
     : sample?.work || [];
   const projects = example
-    ? example.projects.map((startDate) => ({ startDate }))
+    ? example.projects.map((p) =>
+        Array.isArray(p) ? { startDate: p[0], endDate: p[1] } : { startDate: p, endDate: p },
+      )
     : sample?.projects || [];
   const events: EventPoint[] = [];
   function add(item: { startDate?: string | null; endDate?: string | null }, job: boolean) {
-    const { start, stop, date } = dates(item, job);
+    const { start, stop, date, open } = dates(item, job);
     if (start !== null && stop !== null)
-      events.push({ start, stop, date, job, key: String(events.length), short: '' });
+      events.push({ start, stop, date, open, job, key: String(events.length), short: '' });
   }
   spans.forEach((item) => add(item, true));
   projects.forEach((item) => add(item, false));

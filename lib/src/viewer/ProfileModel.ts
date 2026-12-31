@@ -42,6 +42,8 @@ export const ViewerProfileSchema = z.object({
   portrait: text.optional(),
   prioritySkills: z.array(text).optional(),
   selected: z.array(feature).optional(),
+  projects: z.array(feature).optional(),
+  palette: z.enum(['ink', 'graphite']).optional().catch(undefined),
   roles: z.array(role).optional(),
   curated: z.array(story).optional(),
   education: text.optional(),
@@ -55,7 +57,8 @@ export interface Example {
   title: string;
   // Only calendar ranges are needed to draw a preview before the user opts in.
   work: [string, string?][];
-  projects: string[];
+  // A string is a single recorded date. A tuple describes a span.
+  projects: (string | [string, string?])[];
 }
 export interface Publisher {
   name: string;

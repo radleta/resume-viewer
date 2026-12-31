@@ -1,3 +1,4 @@
+import { ProjectSpanUI } from './timeline/ProjectInspectUI';
 import { useViewer } from './ViewerHook';
 import { normalize, type Entry } from './ResumeModel';
 import { BulletsUI, ExternalUI, ModalUI } from './CommonUI';
@@ -133,6 +134,7 @@ export function EntryUI({ entry: r, notice }: { entry: Entry; notice: string }) 
           <IconUI name="json" size={16} /> Source record
         </a>
       </div>
+      <ProjectSpanUI entry={r} />
       <DetailsUI entry={r} />
       <div className="rv-notice" role="status" aria-live="polite">
         {notice}

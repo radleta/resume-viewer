@@ -30,7 +30,7 @@
   border-radius: 7px;
 }
 :where(.rv) .film-launch .ico {
-  color: #83efe0;
+  color: var(--project-ink);
 }
 :where(.rv) .rv-page:has(.cinema[open]) {
   overflow: hidden;
@@ -52,12 +52,7 @@
   background: #081932;
 }
 :where(.rv) .cinema-wall {
-  --foam: #83f1db;
-  --slate: #b8cee9;
   --unit: min(5.5vw, 94px);
-  background:
-    radial-gradient(ellipse 88% 72% at 71% 61%, #174673, transparent 74%),
-    linear-gradient(130deg, #08182c, #0f2643 65%, #0a1d38);
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -164,7 +159,7 @@
   font-variant-numeric: tabular-nums;
 }
 :where(.rv) .cinema-date .project:first-child {
-  color: #ffcf8c;
+  color: var(--project-ink);
 }
 :where(.rv) .caption {
   text-align: left;
@@ -200,12 +195,11 @@
   margin-top: 14px;
 }
 :where(.rv) .cinema-scene .plot.full {
-  height: clamp(220px, 35vh, 525px);
+  height: clamp(224px, min(42vh, 32vw), 380px);
   margin: 0;
 }
 :where(.rv) .cinema-track {
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 2.7%, black 97.3%, transparent);
 }
 :where(.rv) .cinema-track .tick {
   font-size: clamp(13px, 1.25cqw, 18px);
@@ -217,7 +211,7 @@
 }
 :where(.rv) .cinema-track .tick,
 :where(.rv) .cinema-scene .tick {
-  color: #c4daf4;
+  color: var(--slate);
 }
 :where(.rv) .context-line {
   display: grid;
@@ -288,7 +282,7 @@
   background: #b7d4f7;
 }
 :where(.rv) .reel i.project {
-  background: #ffcf8c;
+  background: var(--project-ink);
 }
 :where(.rv) .scrub input {
   position: absolute;
@@ -359,7 +353,7 @@
 }
 :where(.rv) .playback select {
   color: white;
-  background: #123251;
+  background: var(--btn-surface);
   border: 1px solid #7899b9;
   padding: 7px;
   min-height: 40px;
@@ -421,9 +415,6 @@
   :where(.rv) .cinema-position {
     font-size: clamp(16px, 5.15cqw, 22px);
   }
-  :where(.rv) .cinema-scene .plot.full {
-    height: clamp(155px, 28vh, 270px);
-  }
   :where(.rv) .cinema-scene {
     margin-top: 7px;
   }
@@ -481,6 +472,11 @@
     font-size: 13px;
   }
 }
+@media (max-width: 740px) {
+  :where(.rv) .cinema-scene .plot.full {
+    height: clamp(184px, 32vh, 265px);
+  }
+}
 @media (max-height: 720px) {
   :where(.rv) .cinema-top {
     min-height: 50px;
@@ -494,7 +490,7 @@
     font-size: 17px;
   }
   :where(.rv) .cinema-scene .plot.full {
-    height: clamp(144px, 29vh, 230px);
+    height: clamp(140px, 29vh, 225px);
   }
   :where(.rv) .director {
     padding-bottom: 8px;

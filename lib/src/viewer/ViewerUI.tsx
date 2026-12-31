@@ -307,7 +307,7 @@ function ApplicationUI({
   const dismiss = () => setDialog(null);
   return (
     <ViewerContext.Provider value={session}>
-      <div {...rootProps} data-view={view}>
+      <div {...rootProps} data-view={view} data-palette={resume.palette}>
         <HeaderUI />
         <Suspense
           fallback={

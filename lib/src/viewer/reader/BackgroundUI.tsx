@@ -22,7 +22,7 @@ function CredentialUI({ entry: r, label }: { entry: Background; label: string })
     .join(' · ');
   const date =
     calendar(r.date || r.releaseDate)?.label ||
-    (r.startDate || r.endDate ? dates(r, false).date : '');
+    (r.startDate || r.endDate ? dates(r, 'background').date : '');
   return (
     <article className="credential">
       {date && <span>{date}</span>}
