@@ -1,0 +1,127 @@
+/* Graphite is the public default. The palette lives on the Viewer, not
+   the document, so embedded instances and their print sheets stay independent. */
+.rv {
+  --paper: #fcfcfa;
+  --ink: #19282a;
+  --ink2: #35484a;
+  --muted: #506365;
+  --line: #d4dfdc;
+  --rule: #afc4bf;
+  --control: #768e89;
+  --quiet: #f6f9f7;
+  --soft: #edf4f1;
+  --wash: #e3f0eb;
+  --tint: #d2e9e2;
+  --accent: #10665b;
+  --deep: #0c4943;
+  --focus: #00816f;
+  --project-label: #77501f;
+  --project-dot: #a57232;
+  --error: #993317;
+
+  /* Illustrated entries, skill maps and light charts. */
+  --pen: #213f40;
+  --line-art: #426c67;
+  --mark: #248477;
+  --shade: #5b9e91;
+  --light: #92cbbd;
+  --highlight: #abdcd0;
+  --comparison: #526264;
+  --comparison-wash: #e7ebea;
+
+  /* Keep the history series distinct even when several are on top of each other. */
+  --series-0: #0d6c60;
+  --series-1: #a15c21;
+  --series-2: #69527a;
+  --series-3: #39734b;
+  --series-4: #45585d;
+  --series-5: #a74d52;
+  --series-6: #797023;
+  --series-7: #278982;
+
+  /* Dark charts, the Visualizer opening and JSON. */
+  --curve-ground: #202529;
+  --curve-glow: #344349;
+  --foam: #a1d7ce;
+  --slate: #c2d0d4;
+  --career-0: #e1e4e9;
+  --career-1: #b6c5cc;
+  --career-2: #8da4b4;
+  --curve-guide: #bed0d9;
+  --project-ink: #b5e4dc;
+  --curve-hover: #fff;
+  --curve-selected: #defffa;
+  --btn-surface: #2a383e;
+
+  /* The two strands in the paired-skills diagram. */
+  --strand: #65d7c2;
+  --strand-alt: #e2bb81;
+  --strand-label: #f8e2ba;
+
+  /* Small timeline printed on the light page. */
+  --mini-0: #394f58;
+  --mini-1: #526872;
+  --mini-2: #72868a;
+  --mini-project: #20695f;
+  --mini-guide: #657778;
+}
+
+/* A hosted example can use its own palette inside the public welcome page. */
+.rv[data-palette='ink'],
+:where(.rv) .demo-poster[data-palette='ink'] {
+  --ink: #142236;
+  --ink2: #304358;
+  --muted: #52657a;
+  --line: #d8e0e9;
+  --rule: #b6c5d7;
+  --control: #768da9;
+  --quiet: #f7f9fb;
+  --soft: #f0f5fb;
+  --wash: #eaf1f9;
+  --tint: #dbeaff;
+  --accent: #194fb4;
+  --deep: #103b8e;
+  --focus: #156cd9;
+  --project-label: #865213;
+  --project-dot: #b37419;
+
+  --pen: #183553;
+  --line-art: #36619b;
+  --mark: #2773ce;
+  --shade: #5b93d5;
+  --light: #92bdec;
+  --highlight: #b5d8ff;
+  --comparison: #06726d;
+  --comparison-wash: #e1f0ee;
+
+  --series-0: #1559ba;
+  --series-1: #03766f;
+  --series-2: #8462ad;
+  --series-3: #b25a25;
+  --series-4: #43788f;
+  --series-5: #b04464;
+  --series-6: #617235;
+  --series-7: #5062bb;
+
+  --curve-ground: #111e2c;
+  --curve-glow: #193963;
+  --foam: #83b6ff;
+  --slate: #c6d8ef;
+  --career-0: #cfdef8;
+  --career-1: #99bce9;
+  --career-2: #7198e7;
+  --curve-guide: #bdd4ef;
+  --project-ink: #a0ceff;
+  --curve-selected: #c4deff;
+  --btn-surface: #142d4a;
+
+  --strand: #6fb4ff;
+  --strand-alt: #62e2dc;
+  --strand-label: #acffed;
+
+  --mini-0: #234aaa;
+  --mini-1: #3666a5;
+  --mini-2: #698ed0;
+  --mini-project: #245dac;
+  --mini-guide: #7f9cbd;
+}

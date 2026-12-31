@@ -1,3 +1,6 @@
+import { safeUrl } from './DocumentModel';
+import type { Example } from './ProfileModel';
+
 export const views = {
   reader: 'Resume',
   infographic: 'Infographic',
@@ -51,4 +54,12 @@ export function address(mode: Mode, view: View, params: Params = {}) {
     views[view].toLowerCase() +
     (query ? '?' + query : '')
   );
+}
+
+// The destination is configured by the publisher, never by a document or
+// query parameter. Reuse the same view names and filters on the other host.
+export function exampleDestination(example: Example | undefined, view: View, params?: Params) {
+  const base = safeUrl(example?.viewerUrl);
+  if (base) return new URL(address('host', view, params), base).href;
+  return undefined;
 }

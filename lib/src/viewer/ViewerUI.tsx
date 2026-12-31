@@ -12,7 +12,7 @@ import {
 import { flushSync } from 'react-dom';
 import { useRemoteDocument } from './DocumentHook';
 import { buildResume } from './ResumeModel';
-import { address, views, type View } from './RouteModel';
+import { address, exampleDestination, views, type View } from './RouteModel';
 import { useRoute } from './RouteHook';
 import { ViewerContext, useViewerLayoutEffect, type Session } from './ViewerHook';
 import { parseDocument, download, type SourceDocument } from './DocumentModel';
@@ -58,7 +58,11 @@ function CurrentViewUI({ view }: { view: View }) {
 }
 
 class Boundary extends Component<
-  { children: ReactNode; onError?: ResumeViewerProps['onError'] },
+  {
+    children: ReactNode;
+    onError?: ResumeViewerProps['onError'];
+    palette?: ViewerProfile['palette'];
+  },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -70,12 +74,14 @@ class Boundary extends Component<
   }
   render() {
     return this.state.failed ? (
-      <div className="rv-failure" role="alert">
-        <h2>Unable to load this view</h2>
-        <p>Try reloading the page to get the latest version.</p>
-        <button type="button" className="primary" onClick={() => window.location.reload()}>
-          Reload
-        </button>
+      <div className="rv" data-palette={this.props.palette}>
+        <div className="rv-failure" role="alert">
+          <h2>Unable to load this view</h2>
+          <p>Try reloading the page to get the latest version.</p>
+          <button type="button" className="primary" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+        </div>
       </div>
     ) : (
       this.props.children
@@ -121,12 +127,21 @@ function ApplicationUI({
   const timer = useRef<number | undefined>(undefined);
   const activeSource = useRef<SourceDocument | 'welcome' | undefined>(undefined);
   const sample = useMemo(() => (mode === 'sample' ? parseDocument(sampleText) : undefined), [mode]);
+  // Preserve existing #example bookmarks, including selections and filters,
+  // without fetching the same resume on the public Viewer first.
+  const destination = mode === 'example' ? exampleDestination(example, view, params) : undefined;
+  useEffect(() => {
+    if (destination) window.location.replace(destination);
+  }, [destination]);
   const remote = useRemoteDocument(
-    jsonResumeUrl || (mode === 'example' ? example?.url : undefined),
+    jsonResumeUrl || (mode === 'example' && !destination ? example?.url : undefined),
   );
   const source = mode === 'local' ? file : sample || remote.source;
   const welcome = route.welcome || (mode === 'local' && !file) || (mode === 'example' && !example);
-  const selectedProfile = mode === 'host' && jsonResumeUrl ? profile : undefined;
+  const selectedProfile = useMemo(() => {
+    if (mode === 'host' && jsonResumeUrl) return profile;
+    if (mode === 'example' && example?.palette) return { palette: example.palette };
+  }, [mode, jsonResumeUrl, profile, example?.palette]);
   const resume = useMemo(
     () => (source ? buildResume(source, selectedProfile, mode === 'local') : undefined),
     [source, selectedProfile, mode],
@@ -232,8 +247,16 @@ function ApplicationUI({
     }
   };
   const rootProps = { ref: page, tabIndex: -1, className: 'rv-page', onClick: onLink };
+  // Dialogs, notices and the print sheet are siblings of .rv-page.
+  // Give the whole document one inherited palette, including its first paint.
+  const palette = welcome ? 'graphite' : resume?.palette || selectedProfile?.palette || 'graphite';
+  const surface = (children: ReactNode) => (
+    <div className="rv" data-palette={palette}>
+      {children}
+    </div>
+  );
   if (welcome)
-    return (
+    return surface(
       <div {...rootProps}>
         <WelcomeUI
           example={example}
@@ -247,13 +270,17 @@ function ApplicationUI({
           }}
         />
         <ReadyUI onRender={renderReady} />
-      </div>
+      </div>,
     );
   if (!resume)
-    return (
+    return surface(
       <div {...rootProps}>
         <main className="wrap rv-failure">
-          {remote.error ? (
+          {destination ? (
+            <a className="text-link" href={destination}>
+              Continue to {example?.name}’s resume
+            </a>
+          ) : remote.error ? (
             <>
               <h1>Unable to open this resume</h1>
               <p role="alert">{remote.error}</p>
@@ -272,7 +299,7 @@ function ApplicationUI({
             <p role="status">Opening resume…</p>
           )}
         </main>
-      </div>
+      </div>,
     );
   const identity =
     mode === 'sample' ? 'sample' : mode + '/' + (jsonResumeUrl || example?.url || '');
@@ -305,9 +332,9 @@ function ApplicationUI({
     print: () => setDialog('print'),
   };
   const dismiss = () => setDialog(null);
-  return (
+  return surface(
     <ViewerContext.Provider value={session}>
-      <div {...rootProps} data-view={view} data-palette={resume.palette}>
+      <div {...rootProps} data-view={view}>
         <HeaderUI />
         <Suspense
           fallback={
@@ -356,16 +383,14 @@ function ApplicationUI({
         </div>
       )}
       <div className="rv-paper">{paper !== null && <PrintUI full={paper} />}</div>
-    </ViewerContext.Provider>
+    </ViewerContext.Provider>,
   );
 }
 
 export function ResumeViewerUI(props: ResumeViewerProps) {
   return (
-    <div className="rv">
-      <Boundary onError={props.onError}>
-        <ApplicationUI {...props} />
-      </Boundary>
-    </div>
+    <Boundary onError={props.onError} palette={props.profile?.palette}>
+      <ApplicationUI {...props} />
+    </Boundary>
   );
 }

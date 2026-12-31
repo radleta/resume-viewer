@@ -43,7 +43,7 @@ function RadarUI({
           {slices.map((s, i) => (
             <path
               key={i}
-              fill={i === chosen ? '#1856ad' : i % 2 ? '#98bce5' : '#6d95c2'}
+              fill={i === chosen ? 'var(--accent)' : i % 2 ? 'var(--light)' : 'var(--shade)'}
               d={shape(s)!}
             />
           ))}
@@ -60,8 +60,8 @@ function RadarUI({
             <path
               key={mult}
               d={polygon.radius(121 * mult)(fields)!}
-              stroke="#b4c9dc"
-              fill={mult === 1 ? '#f0f5fa' : 'none'}
+              stroke="var(--rule)"
+              fill={mult === 1 ? 'var(--soft)' : 'none'}
             />
           ))}
           {fields.map((d, i) => (
@@ -71,14 +71,14 @@ function RadarUI({
               y1="0"
               x2={121 * Math.sin(angle(d, i))}
               y2={-121 * Math.cos(angle(d, i))}
-              stroke="#c1d3e4"
+              stroke="var(--rule)"
             />
           ))}
           <path
             d={polygon.radius((d) => (121 * d.months) / max)(fields)!}
-            stroke="#215eab"
+            stroke="var(--accent)"
             strokeWidth="2"
-            fill="#548edb"
+            fill="var(--shade)"
             fillOpacity=".22"
           />
           {fields.map((d, i) => (
@@ -87,8 +87,8 @@ function RadarUI({
               cx={((121 * d.months) / max) * Math.sin(angle(d, i))}
               cy={((-121 * d.months) / max) * Math.cos(angle(d, i))}
               r={chosen === i ? 7 : 4.2}
-              fill={chosen === i ? '#143f84' : '#3f7dcc'}
-              stroke="#fff"
+              fill={chosen === i ? 'var(--deep)' : 'var(--mark)'}
+              stroke="white"
               strokeWidth="1.6"
             />
           ))}
@@ -102,8 +102,8 @@ function RadarUI({
             key={d.key}
             transform={`translate(${143 * Math.sin(theta)} ${-143 * Math.cos(theta)})`}
           >
-            {i === chosen && <circle r={13} fill="#174480" />}
-            <text y="4.5" fill={i === chosen ? 'white' : '#364e67'} textAnchor="middle">
+            {i === chosen && <circle r={13} fill="var(--deep)" />}
+            <text y="4.5" fill={i === chosen ? 'white' : 'var(--ink2)'} textAnchor="middle">
               {i + 1}
             </text>
           </g>
@@ -114,13 +114,11 @@ function RadarUI({
           key={d.key}
           className="sector"
           data-sector={i}
-          d={
-            sector(
-              distribution
-                ? slices[i]
-                : { startAngle: angle(d, i) - half, endAngle: angle(d, i) + half },
-            )!
-          }
+          d={sector(
+            distribution
+              ? slices[i]
+              : { startAngle: angle(d, i) - half, endAngle: angle(d, i) + half },
+          )!}
           onClick={() => select(i)}
         >
           <title>{d.name}</title>

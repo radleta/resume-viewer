@@ -1,55 +1,15 @@
-/* A loaded document can choose a named set of colors. The public card and
-   an unthemed document always use Graphite. */
 :where(.rv) :is(.night, .cinema-wall, .demo-poster) {
-  --curve-ground: #202529;
-  --curve-glow: #344349;
-  --foam: #a1d7ce;
-  --slate: #c2d0d4;
-  --career-0: #e1e4e9;
-  --career-1: #b6c5cc;
-  --career-2: #8da4b4;
-  --curve-guide: #bed0d9;
-  --project-ink: #b5e4dc;
-  --curve-hover: #fff;
-  --curve-selected: #defffa;
-  --btn-surface: #2a383e;
   background:
     radial-gradient(ellipse 58% 67% at 60% 45%, var(--curve-glow), transparent), var(--curve-ground);
 }
-:where(.rv) [data-palette='ink'] :is(.night, .cinema-wall) {
-  --curve-ground: #111e2c;
-  --curve-glow: #193963;
-  --foam: #83b6ff;
-  --slate: #c6d8ef;
-  --career-0: #cfdef8;
-  --career-1: #99bce9;
-  --career-2: #7198e7;
-  --curve-guide: #bdd4ef;
-  --project-ink: #a0ceff;
-  --curve-selected: #c4deff;
-  --btn-surface: #142d4a;
-}
 :where(.rv) .plot.mini {
-  --career-0: #234aaa;
-  --career-1: #3666a5;
-  --career-2: #698ed0;
-  --foam: #104fab;
-  --project-ink: #245dac;
-  --curve-guide: #7f9cbd;
+  --career-0: var(--mini-0);
+  --career-1: var(--mini-1);
+  --career-2: var(--mini-2);
+  --foam: var(--accent);
+  --project-ink: var(--mini-project);
+  --curve-guide: var(--mini-guide);
   --curve-ground: var(--paper);
-}
-:where(.rv) [data-palette='graphite'] .mini-chart {
-  background: linear-gradient(93deg, #f3f6f6, #e8f0ef);
-  border-color: #c8d6d5;
-  color: #263b41;
-}
-:where(.rv) [data-palette='graphite'] .plot.mini {
-  --career-0: #394f58;
-  --career-1: #526872;
-  --career-2: #72868a;
-  --foam: #155b50;
-  --project-ink: #20695f;
-  --curve-guide: #657778;
 }
 :where(.rv) .plot :is(.arc-thread, .arc-target) {
   vector-effect: non-scaling-stroke;
@@ -74,7 +34,7 @@
   font-size: 12px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-  color: #fff;
+  color: white;
 }
 :where(.rv) .plot .project-start.grouped::before {
   content: '';
@@ -89,7 +49,7 @@
 }
 :where(.rv) .plot .project-start:is(.chosen, :hover, :focus-visible)::before {
   background: var(--deep);
-  border-color: #fff;
+  border-color: white;
 }
 :where(.rv) .plot .project-end {
   padding: 0 6px;
@@ -107,7 +67,7 @@
 :where(.rv) .project-cue:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
-  color: #fff;
+  color: white;
 }
 :where(.rv) :is(.show-projects, .film-launch button:first-child) {
   color: var(--project-ink);
@@ -146,12 +106,9 @@
   width: min(100%, 325px);
   height: auto;
   margin: 19px 0;
-  color: var(--blue);
+  color: var(--accent);
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-:where(.rv) [data-palette='graphite'] .project-span {
-  color: #155b50;
 }
 :where(.rv) .milestones {
   padding: 0;
@@ -222,7 +179,7 @@
   outline-offset: -2px;
 }
 :where(.rv) .cinema-wall .modal button:focus-visible {
-  outline-color: var(--blue);
+  outline-color: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(.rv) .project-sweep {

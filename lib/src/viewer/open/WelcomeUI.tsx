@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ModalUI, ProductUI, ExternalUI } from '../CommonUI';
 import { IconUI } from '../IconUI';
 import { LandscapeUI } from '../timeline/LandscapeUI';
-import { address } from '../RouteModel';
+import { address, exampleDestination } from '../RouteModel';
 import { dates } from '../CalendarModel';
 import {
   parseDocument,
@@ -64,7 +64,13 @@ export function WelcomeUI({
   const [error, setError] = useState('');
   const current = useRef<AbortController | null>(null);
   const { events, name, title, roles } = exampleEvents(example);
-  const exampleLink = address(example ? 'example' : 'sample', 'timeline');
+  const hosted = exampleDestination(example, 'timeline');
+  const exampleLink = {
+    href: hosted || address(example ? 'example' : 'sample', 'timeline'),
+    // Leaving this tab would discard a locally opened file.
+    target: hosted && canReturn ? '_blank' : undefined,
+    rel: hosted ? 'noopener noreferrer' : undefined,
+  };
   function choose(mode?: Choice) {
     current.current?.abort();
     current.current = null;
@@ -160,7 +166,7 @@ export function WelcomeUI({
             or open a JSON Resume of your own.
           </p>
           <div className="link-row">
-            <a className="primary" href={exampleLink}>
+            <a className="primary" {...exampleLink}>
               Explore the example <IconUI name="next" />
             </a>
             <button type="button" className="secondary" onClick={() => choose('file')}>
@@ -170,7 +176,7 @@ export function WelcomeUI({
           </div>
           <p className="privacy">Local files stay in this tab. No account required.</p>
         </div>
-        <a className="demo-poster" href={exampleLink}>
+        <a className="demo-poster" data-palette={example?.palette || 'graphite'} {...exampleLink}>
           <div className="demo-caption">
             <span>Example timeline</span>
             <IconUI name="go" size={21} />

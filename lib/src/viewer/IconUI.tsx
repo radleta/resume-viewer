@@ -60,40 +60,44 @@ export function IconUI({ name, size = 18 }: { name: IconName; size?: number }) {
 const stamps = {
   tasks: (
     <>
-      <path fill="#e3edfe" d="M18 12h38l-4 47L7 54z" />
-      <path d="M17 12 7 54l36 5m9-5 7-41-40-2" stroke="#36619b" />
-      <path fill="white" stroke="#193863" d="M23 5h42l-3 52H18z" />
-      <path stroke="#134a9f" strokeWidth="2.3" d="m26 17 3 3 6-8m-10 17 3 3 7-8M24 40l3 3 6-8" />
-      <path stroke="#183553" d="M40 17h16m-16 4h11M39 29h16m-16 4h12m-14 8h13m-13 4h7" />
-      <path fill="#3675da" stroke="#14325d" d="M45 52l4-10 22-23 5 5-23 24z" />
+      <path fill="var(--tint)" d="M18 12h38l-4 47L7 54z" />
+      <path d="M17 12 7 54l36 5m9-5 7-41-40-2" stroke="var(--line-art)" />
+      <path fill="white" stroke="var(--pen)" d="M23 5h42l-3 52H18z" />
+      <path
+        stroke="var(--accent)"
+        strokeWidth="2.3"
+        d="m26 17 3 3 6-8m-10 17 3 3 7-8M24 40l3 3 6-8"
+      />
+      <path stroke="var(--pen)" d="M40 17h16m-16 4h11M39 29h16m-16 4h12m-14 8h13m-13 4h7" />
+      <path fill="var(--mark)" stroke="var(--pen)" d="M45 52l4-10 22-23 5 5-23 24z" />
       <path stroke="white" d="m52 43 19-20" />
     </>
   ),
   arcs: (
     <>
-      <path fill="#edf4ff" stroke="#183658" d="M6 12h66v42H6z" />
-      <path stroke="#456198" d="M7 19h65M12 45h53M10 16h1m3 0h1m3 0h1M27 59h24" />
-      <path stroke="#245fc8" strokeWidth="2" d="M13 45q16-37 34 0m-18 0q17-45 34 0" />
-      <path stroke="#78abea" d="M13 44q16-27 33 0m-17 0q17-31 34 0" />
-      <path stroke="#173b7d" strokeWidth="4" d="M13 45h.5m15 0h.5m18 0h.5m15 0h.5" />
+      <path fill="var(--soft)" stroke="var(--pen)" d="M6 12h66v42H6z" />
+      <path stroke="var(--line-art)" d="M7 19h65M12 45h53M10 16h1m3 0h1m3 0h1M27 59h24" />
+      <path stroke="var(--accent)" strokeWidth="2" d="M13 45q16-37 34 0m-18 0q17-45 34 0" />
+      <path stroke="var(--light)" d="M13 44q16-27 33 0m-17 0q17-31 34 0" />
+      <path stroke="var(--deep)" strokeWidth="4" d="M13 45h.5m15 0h.5m18 0h.5m15 0h.5" />
     </>
   ),
   terminal: (
     <>
-      <path fill="#c5daf8" d="M8 18h60v40H8z" />
-      <path fill="#25436d" stroke="#132d59" d="M12 10h60v42H12z" />
-      <path fill="#edf5ff" stroke="#173764" d="M12 10h60v8H12z" />
-      <path d="M17 14h1m4 0h1m4 0h1" stroke="#164698" strokeWidth="2" />
+      <path fill="var(--highlight)" d="M8 18h60v40H8z" />
+      <path fill="var(--pen)" stroke="var(--pen)" d="M12 10h60v42H12z" />
+      <path fill="var(--soft)" stroke="var(--pen)" d="M12 10h60v8H12z" />
+      <path d="M17 14h1m4 0h1m4 0h1" stroke="var(--accent)" strokeWidth="2" />
       <path stroke="white" strokeWidth="1.8" d="m19 24 5 5-5 4m8 0h10M20 41h15" />
-      <path stroke="#86c8ff" strokeWidth="2" d="M62 34a10 10 0 1 1-4-7l4 3m-6 0h6v-6" />
+      <path stroke="var(--highlight)" strokeWidth="2" d="M62 34a10 10 0 1 1-4-7l4 3m-6 0h6v-6" />
     </>
   ),
   generic: (
     <>
-      <path fill="#d7e7fc" stroke="#4770a6" d="M12 17h23l6 6h29v32H12z" />
-      <path fill="white" stroke="#163966" d="M21 13h42v34H21z" />
-      <path stroke="#36629e" d="M28 20h18m-18 5h25" />
-      <path fill="#7aace6" stroke="#184b92" d="M11 31h63l-5 25H15zM18 36h13" />
+      <path fill="var(--tint)" stroke="var(--line-art)" d="M12 17h23l6 6h29v32H12z" />
+      <path fill="white" stroke="var(--pen)" d="M21 13h42v34H21z" />
+      <path stroke="var(--line-art)" d="M28 20h18m-18 5h25" />
+      <path fill="var(--light)" stroke="var(--deep)" d="M11 31h63l-5 25H15zM18 36h13" />
     </>
   ),
 };

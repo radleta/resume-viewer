@@ -1,8 +1,9 @@
 import type { Example } from 'resume-viewer';
-// Public dates for the poster. Fetch the full example only on request.
+// Public dates for the poster. The dedicated host supplies the actual resume.
 export const example: Example = {
   url: 'https://resume.richardadleta.com/data/resume.json',
-  name: 'Richard Adleta',
+  name: 'Richard C. Adleta',
+  palette: 'ink',
   title: 'Senior Software Architect & Full-Stack Engineer',
   work: [
     ['2014-05-01'],

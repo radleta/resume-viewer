@@ -1,20 +1,17 @@
 import { memo, useId, type ReactNode } from 'react';
-import { interpolateRgbBasis } from 'd3';
 import { IconUI } from '../IconUI';
 import { IntroUI } from '../reader/ReaderUI';
 import { useViewer } from '../ViewerHook';
 import { duration, type Analysis } from './AnalysisModel';
 import type { Insights } from './InsightsModel';
 
-const colors = interpolateRgbBasis([
-  '#133064',
-  '#226fcb',
-  '#1554c4',
-  '#4295d9',
-  '#0a757e',
-  '#49b8ac',
-  '#28588d',
-]);
+// Interpolate in the SVG so every ray inherits this Viewer's palette.
+const stops = ['deep', 'mark', 'accent', 'shade', 'comparison', 'light', 'line-art'];
+function rayColor(fraction: number) {
+  const at = fraction * (stops.length - 1);
+  const i = Math.floor(at);
+  return `color-mix(in srgb, var(--${stops[i]}), var(--${stops[i + 1]}) ${((at - i) * 100).toFixed(2)}%)`;
+}
 
 const RaysUI = memo(function RaysUI({ analysis }: { analysis: Analysis }) {
   const { entries, categories } = analysis;
@@ -35,10 +32,10 @@ const RaysUI = memo(function RaysUI({ analysis }: { analysis: Analysis }) {
     <svg className="skill-rays" aria-hidden="true" viewBox="-182 -182 364 364" fill="none">
       <defs>
         <radialGradient id={id}>
-          <stop offset=".38" stopColor="#fff" />
-          <stop offset=".52" stopColor="#d5eaf8" />
-          <stop offset=".79" stopColor="#e7f4f8" />
-          <stop offset="1" stopColor="#f1f7ff" stopOpacity="0" />
+          <stop offset=".38" stopColor="white" />
+          <stop offset=".52" stopColor="var(--tint)" />
+          <stop offset=".79" stopColor="var(--wash)" />
+          <stop offset="1" stopColor="var(--quiet)" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle r="180" fill={`url(#${id})`} />
@@ -46,14 +43,14 @@ const RaysUI = memo(function RaysUI({ analysis }: { analysis: Analysis }) {
         <circle
           key={r}
           r={r}
-          stroke="#b8cddd"
+          stroke="var(--rule)"
           strokeWidth=".65"
           strokeDasharray={r === 82 ? '0' : '1 3'}
         />
       ))}
       {top.map((skill, i) => {
         const radius = 86 + (max ? (77 * skill.months) / max : 52);
-        const ink = colors((i + 0.5) / top.length);
+        const ink = rayColor((i + 0.5) / top.length);
         const angle = i * step;
         return (
           <g
@@ -74,7 +71,7 @@ const RaysUI = memo(function RaysUI({ analysis }: { analysis: Analysis }) {
           </g>
         );
       })}
-      <circle r="66" stroke="#b1c6dc" strokeWidth=".6" />
+      <circle r="66" stroke="var(--rule)" strokeWidth=".6" />
     </svg>
   );
 });

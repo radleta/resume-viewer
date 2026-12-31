@@ -66,9 +66,9 @@
   align-items: center;
   gap: 30px;
   padding: 15px 28px 15px 30px;
-  border-block: 1px solid #ccd9e7;
-  background: linear-gradient(93deg, #eff5fc, #edf4fc 85%, #e7f0fc);
-  color: #173e7d;
+  border-block: 1px solid var(--line);
+  background: linear-gradient(93deg, var(--soft), var(--wash) 85%, var(--tint));
+  color: var(--deep);
 }
 :where(.rv) .mini-label span:first-child {
   display: block;
@@ -79,7 +79,7 @@
 :where(.rv) .mini-label span + span {
   display: block;
   font-size: 14px;
-  color: #4e6480;
+  color: var(--muted);
   margin-top: 5px;
 }
 :where(.rv) .mini-arrow {
@@ -88,14 +88,14 @@
   width: 38px;
   height: 38px;
   background: white;
-  border: 1px solid #cdddf4;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  color: var(--blue);
+  color: var(--accent);
   transition: transform 0.25s var(--ease);
 }
 :where(.rv) .mini-chart:hover .mini-arrow {
   transform: translateX(4px);
-  background: var(--blue);
+  background: var(--accent);
   color: white;
 }
 :where(.rv) .mini-chart .mini {
@@ -150,11 +150,11 @@
 :where(.rv) .row-link:hover h3,
 :where(.rv) .small-project:hover h3,
 :where(.rv) .project a:hover h2 {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .row-link .ico {
   margin-top: 5px;
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .row-link p {
   margin-top: 5px;
@@ -174,7 +174,7 @@
   font-size: 15.5px;
   line-height: 1.55;
   letter-spacing: -0.009em;
-  color: #475b71;
+  color: var(--muted);
   margin-top: 10px;
   text-wrap: pretty;
 }
@@ -207,7 +207,7 @@
   overflow: hidden;
 }
 :where(.rv) .small-project > .ico {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .related {
   margin-top: 47px;
@@ -241,7 +241,7 @@
   color: var(--ink2);
 }
 :where(.rv) .project-list {
-  border-top: 1px solid #abc0d5;
+  border-top: 1px solid var(--rule);
 }
 :where(.rv) .project-list article {
   border-bottom: 1px solid var(--line);
@@ -489,9 +489,9 @@
   text-wrap: balance;
 }
 :where(.rv) .summary a {
-  color: #214d9d;
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: #91a7c7;
+  text-decoration-color: var(--light);
 }
 :where(.rv) .summary a:hover {
   text-decoration-color: currentColor;

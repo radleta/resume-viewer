@@ -2,14 +2,7 @@
   box-sizing: border-box;
 }
 .rv {
-  --ink: #142236;
-  --muted: #52657a;
-  --soft: #f1f5f9;
-  --ink2: #304358;
-  --line: #d8e0e9;
-  --blue: #194fb4;
-  --deep: #103b8e;
-  --paper: #fcfcfa;
+  accent-color: var(--accent);
   --serif: Newsreader, Georgia, serif;
   --ease: cubic-bezier(0.25, 0.75, 0.32, 1);
   color: var(--ink);
@@ -42,17 +35,21 @@
 :where(.rv) button {
   color: inherit;
   text-underline-offset: 0.2em;
-  -webkit-tap-highlight-color: #1963ed22;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 :where(.rv) a {
   text-decoration: none;
 }
 :where(.rv) a:hover,
 :where(.rv) button:hover {
-  color: var(--blue);
+  color: var(--accent);
+}
+:where(.rv) ::selection {
+  color: var(--ink);
+  background-color: var(--tint);
 }
 :where(.rv) :focus-visible {
-  outline: 2.5px solid #156cd9;
+  outline: 2.5px solid var(--focus);
   outline-offset: 3px;
 }
 :where(.rv) [hidden] {
@@ -145,7 +142,7 @@
     sans-serif;
   letter-spacing: 0.97px;
   text-transform: uppercase;
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .header {
   position: sticky;
@@ -218,7 +215,7 @@
   display: grid;
   place-items: center;
   position: relative;
-  color: #39495e;
+  color: var(--ink2);
   font-size: 14.5px;
   min-height: 45px;
   height: 100%;
@@ -226,14 +223,14 @@
 }
 :where(.rv) .bar nav a.here,
 :where(.rv) .bar nav a:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .bar nav a.here::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
   height: 2.5px;
-  background: var(--blue);
+  background: var(--accent);
 }
 :where(.rv) .actions {
   gap: 10px;
@@ -247,8 +244,8 @@
   flex: none;
 }
 :where(.rv) .icon-only:hover {
-  background: #eaf1fc;
-  color: var(--blue);
+  background: var(--wash);
+  color: var(--accent);
 }
 :where(.rv) .primary,
 :where(.rv) .secondary {
@@ -264,21 +261,21 @@
   transition: background-color 0.18s;
 }
 :where(.rv) .primary {
-  background: var(--blue);
-  color: #fff;
+  background: var(--accent);
+  color: white;
 }
 :where(.rv) .primary:hover {
   background: var(--deep);
-  color: #fff;
+  color: white;
 }
 :where(.rv) .secondary {
-  border: 1px solid #b6c5d7;
-  background: #fff;
-  color: #1a3961;
+  border: 1px solid var(--rule);
+  background: white;
+  color: var(--pen);
 }
 :where(.rv) .secondary:hover {
-  border-color: #315fa5;
-  background: #f6faff;
+  border-color: var(--line-art);
+  background: var(--quiet);
 }
 :where(.rv) .small {
   font-size: 14px;
@@ -296,7 +293,7 @@
   gap: 6px;
   width: max-content;
   max-width: 100%;
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .text-link:hover,
 :where(.rv) .external:hover,
@@ -318,8 +315,8 @@
 :where(.rv) .segment {
   width: fit-content;
   max-width: 100%;
-  background: #edf1f6;
-  border: 1px solid #dfe6ef;
+  background: var(--soft);
+  border: 1px solid var(--line);
   border-radius: 9px;
   padding: 3px;
   gap: 2px;
@@ -336,11 +333,11 @@
 }
 :where(.rv) .segment > .chosen {
   background: white;
-  color: #153b7c;
-  box-shadow: 0 1px 4px #1a355322;
+  color: var(--deep);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 13%, transparent);
 }
 :where(.rv) .segment > *:hover {
-  color: #092c68;
+  color: var(--deep);
 }
 :where(.rv) .foot {
   display: flex;
@@ -361,7 +358,7 @@
   min-height: 32px;
 }
 :where(.rv) .foot a:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .interior {
   padding-top: 44px;
@@ -386,13 +383,13 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #1f55aa;
+  color: var(--accent);
   object-fit: cover;
   object-position: center;
   width: 57px;
   height: 57px;
   flex: none;
-  background: #e1edff;
+  background: var(--tint);
   font-weight: 575;
 }
 :where(.rv) .page-head,
@@ -407,7 +404,7 @@
   margin: 39px 0 31px;
 }
 :where(.rv) .section-head {
-  border-bottom: 1px solid #aebfd0;
+  border-bottom: 1px solid var(--rule);
   padding: 0 0 14px;
   margin-bottom: 1px;
 }
@@ -432,18 +429,18 @@
   line-height: 1.4;
 }
 :where(.rv) .chip {
-  background: #eaf1f9;
-  color: #234a7e;
+  background: var(--wash);
+  color: var(--pen);
   max-width: 100%;
 }
 :where(.rv) .rest {
-  color: #385574;
+  color: var(--muted);
   padding-inline: 4px;
 }
 :where(.rv) .chip:hover,
 :where(.rv) .rest:hover {
-  background: #dbeaff;
-  color: #123875;
+  background: var(--tint);
+  color: var(--deep);
 }
 :where(.rv) .when {
   font-size: 14px;
@@ -454,13 +451,13 @@
 :where(.rv) .role {
   font-weight: 450;
   letter-spacing: -0.028em;
-  color: #2e445e;
+  color: var(--ink2);
   line-height: 1.4;
   font-size: clamp(18px, 1.62cqw, 24px);
 }
 :where(.rv) summary {
   cursor: pointer;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 15px;
   font-weight: 525;
   padding: 8px 0;
@@ -469,7 +466,7 @@
   font-size: 0.78em;
 }
 :where(.rv) summary:hover {
-  color: #112f66;
+  color: var(--deep);
 }
 :where(.rv) .kind,
 :where(.rv) .legend-item {
@@ -481,7 +478,7 @@
     sans-serif;
   letter-spacing: 0.035em;
   text-transform: uppercase;
-  color: #1a4d98;
+  color: var(--accent);
 }
 :where(.rv) .kind i,
 :where(.rv) .legend i,
@@ -489,19 +486,19 @@
   display: inline-block;
   height: 8px;
   width: 8px;
-  background: #2773ce;
+  background: var(--mark);
   border-radius: 50%;
   flex: none;
 }
 :where(.rv) .kind.project {
-  color: #865213;
+  color: var(--project-label);
 }
 :where(.rv) .kind.project i,
 :where(.rv) .dot.project,
 :where(.rv) .legend .project i {
   transform: rotate(45deg);
   border-radius: 1px;
-  background: #b37419;
+  background: var(--project-dot);
 }
 :where(.rv) .empty {
   max-width: 760px;
@@ -521,7 +518,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: #1327415e;
+  background: color-mix(in srgb, var(--ink) 37%, transparent);
   z-index: 30;
 }
 :where(.rv) .modal {
@@ -530,7 +527,7 @@
   max-height: 100%;
   display: flex;
   flex-flow: column;
-  box-shadow: -7px 0 54px #0d26442e;
+  box-shadow: -7px 0 54px color-mix(in srgb, var(--ink) 18%, transparent);
   outline: 0;
   overflow-wrap: anywhere;
   animation: rv-slide-in 0.22s var(--ease) both;
@@ -619,7 +616,7 @@
   margin-top: 8px;
 }
 :where(.rv) .bullets li::marker {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .rv-layer:has(.compact-dialog) {
   justify-content: center;
@@ -638,11 +635,11 @@
   bottom: 23px;
   left: 50%;
   transform: translateX(-50%);
-  background: #142841;
+  background: var(--ink);
   color: white;
   border-radius: 8px;
   font-size: 15px;
-  box-shadow: 0 2px 16px #1424441a;
+  box-shadow: 0 2px 16px color-mix(in srgb, var(--ink) 10%, transparent);
   pointer-events: none;
   text-align: center;
   max-width: 94%;
@@ -693,7 +690,7 @@
   :where(.rv) .product-logo {
     font-size: 16px;
   }
-  :where(.rv) .bar .product-logo img {
+  :where(.rv) .bar .product-logo svg {
     width: 26px;
   }
 }
@@ -745,7 +742,7 @@
     gap: 6px;
     font-size: 15px;
   }
-  :where(.rv) .bar .product-logo img {
+  :where(.rv) .bar .product-logo svg {
     width: 22px;
   }
   :where(.rv) .brand {
@@ -829,7 +826,7 @@
   :where(.rv) .bar .product-logo {
     font-size: 14px;
   }
-  :where(.rv) .bar .product-logo img {
+  :where(.rv) .bar .product-logo svg {
     width: 19px;
   }
   :where(.rv) .segment > * {
@@ -886,7 +883,7 @@
   min-height: 44px;
   font-size: 15px;
   font-weight: 520;
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .format-link:hover {
   text-decoration: underline;

@@ -7,6 +7,14 @@ import { BadgeUI } from '../EntryUI';
 import { analyzeResume, duration, orderTopics } from '../infographic/AnalysisModel';
 import { matching, round } from '../timeline/TimelineModel';
 
+const wireColors = [
+  'var(--accent)',
+  'var(--comparison)',
+  'var(--mark)',
+  'var(--line-art)',
+  'var(--deep)',
+];
+
 function WiresUI({ topic }: { topic: Topic }) {
   const holder = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<{
@@ -79,7 +87,7 @@ function WiresUI({ topic }: { topic: Topic }) {
           fill="none"
         >
           {layout.anchors.map((d, k) => {
-            const color = ['#175bc3', '#217f7c', '#5c77c7', '#227e9f', '#5464b0'][k % 5];
+            const color = wireColors[k % wireColors.length];
             const { start, width } = layout;
             return (
               <g key={k}>
@@ -100,7 +108,7 @@ function WiresUI({ topic }: { topic: Topic }) {
               </g>
             );
           })}
-          <circle cx="6" cy={layout.start} r="5" fill="#195eb8" />
+          <circle cx="6" cy={layout.start} r="5" fill="var(--accent)" />
         </svg>
       )}
     </div>

@@ -19,11 +19,11 @@
   font-weight: 550;
   min-height: 42px;
   font-size: 15px;
-  color: #e3f3ff;
+  color: var(--career-0);
 }
 :where(.rv) .film-launch button:hover {
-  background: #1c4066;
-  color: #fff;
+  background: var(--curve-glow);
+  color: white;
 }
 :where(.rv) .film-launch button:first-child {
   padding: 6px 10px;
@@ -44,12 +44,12 @@
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  background: #081932;
+  background: var(--curve-ground);
   color: white;
   overflow: hidden;
 }
 :where(.rv) .cinema::backdrop {
-  background: #081932;
+  background: var(--curve-ground);
 }
 :where(.rv) .cinema-wall {
   --unit: min(5.5vw, 94px);
@@ -64,7 +64,7 @@
   outline: none;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  color: #fff;
+  color: white;
 }
 :where(.rv) .cinema-wall:fullscreen {
   height: 100vh;
@@ -102,13 +102,13 @@
   justify-content: space-between;
   min-height: clamp(64px, 9vh, 92px);
   padding-top: env(safe-area-inset-top);
-  border-bottom: 1px solid #bad7ff38;
+  border-bottom: 1px solid color-mix(in srgb, var(--slate) 22%, transparent);
   margin-bottom: 7px;
 }
 :where(.rv) .cinema-byline {
   font-size: clamp(15px, 1.4cqw, 19px);
   min-width: 0;
-  color: #e6effc;
+  color: var(--career-0);
   font-weight: 560;
 }
 :where(.rv) .cinema-byline .ico {
@@ -130,7 +130,7 @@
   height: 44px;
 }
 :where(.rv) .cinema-wall .icon-only:hover {
-  background: #cde8ff15;
+  background: color-mix(in srgb, var(--slate) 9%, transparent);
 }
 :where(.rv) .cinema-center {
   flex: 1 1 0;
@@ -184,7 +184,7 @@
   font-size: clamp(38px, min(5.7cqw, 7.6vh), 76px);
 }
 :where(.rv) .cinema-position {
-  color: #e1efff;
+  color: var(--career-0);
   font-size: clamp(20px, 2.15cqw, 29px);
   line-height: 1.3;
   text-wrap: balance;
@@ -217,7 +217,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 4px 22px;
-  color: #d5e8fd;
+  color: var(--career-0);
   font-size: clamp(15px, 1.32cqw, 20px);
   padding: 6px 0;
   min-height: 52px;
@@ -267,7 +267,7 @@
 :where(.rv) .reel {
   height: 3px;
   width: 100%;
-  background: #a0bfde63;
+  background: color-mix(in srgb, var(--slate) 39%, transparent);
   position: relative;
 }
 :where(.rv) .reel div {
@@ -279,7 +279,7 @@
   top: -2px;
   height: 7px;
   width: 1px;
-  background: #b7d4f7;
+  background: var(--career-1);
 }
 :where(.rv) .reel i.project {
   background: var(--project-ink);
@@ -308,8 +308,8 @@
 }
 :where(.rv) .cinema-controls .toggle-movie {
   height: 46px;
-  background: #e9f4ff;
-  color: #0d2d4f;
+  background: var(--curve-selected);
+  color: var(--ink);
   border-radius: 26px;
   padding: 0 22px;
   justify-content: center;
@@ -318,7 +318,7 @@
 }
 :where(.rv) .cinema-controls .toggle-movie:hover {
   background: white;
-  color: #102742;
+  color: var(--ink);
 }
 :where(.rv) .chapters {
   position: relative;
@@ -339,8 +339,8 @@
   cursor: pointer;
 }
 :where(.rv) .chapters option {
-  color: #12243b;
-  background: #fff;
+  color: var(--ink);
+  background: white;
 }
 :where(.rv) .playback,
 :where(.rv) .leave-film {
@@ -354,7 +354,7 @@
 :where(.rv) .playback select {
   color: white;
   background: var(--btn-surface);
-  border: 1px solid #7899b9;
+  border: 1px solid var(--control);
   padding: 7px;
   min-height: 40px;
   border-radius: 7px;

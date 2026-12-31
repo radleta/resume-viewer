@@ -27,7 +27,7 @@ body {
   max-width: 36rem;
   padding: 10vh 6%;
   margin: auto;
-  color: #142236;
+  color: var(--ink);
   font:
     1.125rem/1.55 system-ui,
     sans-serif;
@@ -39,7 +39,7 @@ body {
   letter-spacing: -0.04em;
 }
 .viewer-start a {
-  color: #164da7;
+  color: var(--accent);
   text-underline-offset: 0.18em;
 }
 #resume-viewer {

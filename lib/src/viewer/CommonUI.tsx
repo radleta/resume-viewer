@@ -3,7 +3,6 @@ import { safeUrl } from './DocumentModel';
 import { IconUI, type IconName } from './IconUI';
 import { useViewer, useViewerLayoutEffect } from './ViewerHook';
 import { views, type View } from './RouteModel';
-import mark from './fold.svg';
 
 export function ExternalUI({
   href,
@@ -108,7 +107,25 @@ export function ModalUI({
 export function ProductUI() {
   return (
     <span className="product-logo">
-      <img alt="" width="32" height="32" src={mark} />
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 48 48" fill="none">
+        <path fill="var(--accent)" d="M3 10.8c8.9-.9 15.3 1.2 20 5.5v26C17.4 37.7 9.7 36 3 37.6z" />
+        <path
+          fill="var(--mark)"
+          d="M25 16.3C30.6 11.8 37.5 10 45 10.8v26.8c-7.1-1.3-13.8.3-20 4.7z"
+        />
+        <path
+          fill="var(--light)"
+          stroke="white"
+          strokeWidth="1.6"
+          d="M24.3 15.7C26.2 9.5 32.1 4 38.9 2.2V28c-6.8 1.7-12.3 6-14.6 13.7z"
+        />
+        <path
+          stroke="white"
+          strokeLinecap="round"
+          strokeWidth="2"
+          d="M9 19.3q5.8.1 9.3 2.7M9 25.5q5.8.1 9.3 2.7"
+        />
+      </svg>
       Resume Viewer
     </span>
   );

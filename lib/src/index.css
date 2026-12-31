@@ -1,3 +1,4 @@
+@import './viewer/palette.css';
 @import './viewer/base.css';
 @import './viewer/reader/reader.css';
 @import './viewer/explore.css';
@@ -61,9 +62,6 @@
 }
 .rv .rv-failure :is(h1, h2, p) {
   margin-bottom: 20px;
-}
-.rv .demo-header .product-logo img {
-  display: block;
 }
 .rv .reader-intro .byline {
   flex-wrap: wrap;

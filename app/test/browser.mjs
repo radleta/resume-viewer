@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright-core';
+import { checkPalettes } from './palette.mjs';
 
 const engine = process.env.ENGINE || 'chromium';
 const browser = await { chromium, firefox, webkit }[engine].launch({
@@ -40,6 +41,7 @@ try {
     }),
   ]);
   const url = String(data).match(/http:.*\//)[0];
+  await checkPalettes(browser, url);
   // A blocked entry still offers a readable example. A transient failure in
   // a later view must be recoverable in the same tab, including in WebKit.
   const interrupted = await browser.newPage({ reducedMotion: 'reduce' });
@@ -294,6 +296,15 @@ try {
     await page.goBack();
     await page.getByText(/Please reopen/).waitFor();
     assert.deepEqual(external, []);
+    // Consumers without a dedicated host still open their configured JSON
+    // example in place. Keep exercising switches between two documents.
+    await page.goto('about:blank');
+    await page.route(url + '**', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.fallback();
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/ data-example-viewer="[^"]*"/, '');
+      return route.fulfill({ response, body });
+    });
     await page.goto(url);
     await page.locator('.demo-hero a.primary').click();
     await page.locator('.spotlight h2').waitFor();

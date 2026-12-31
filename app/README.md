@@ -6,7 +6,7 @@ The app is a small React host for the shared [Viewer](../lib/README.md). Open th
 
 After `bash build.sh` in the parent directory, run `npm run dev` here. The app depends on `file:../lib` and imports its built output and public stylesheet. Rebuild the library when you edit it. Vite resolves both projects to the same React installation.
 
-`src/example.ts` contains the name, title and dates used by the example poster. Keep those dates in sync when the example changes. The full data is retrieved only when the visitor opens the example. A short fictional resume is built into the shared Viewer for trying a different file without a network request.
+`src/example.ts` contains the name, title and dates used by the example poster. Keep those dates in sync when the example changes. The public welcome page uses Graphite. The example poster uses Ink and links to Richard’s personal Visualizer. Only that host loads his profile and resume. The shared Viewer also includes a short fictional resume that opens in the same tab without a network request.
 
 When the main script is blocked, the public page still links to a readable resume. The browser suite interrupts startup and a later Infographic load, then checks recovery in the same tab. Keep native dynamic imports for these views. WebKit can retain a failed preload across a reload.
 
@@ -20,7 +20,8 @@ The HTML mount uses `id="resume-viewer"`. Its optional data attributes are liste
 | --- | --- |
 | `data-json-resume-url` | Open this resume directly. Omit it to show the demo. |
 | `data-viewer-profile` | A same-origin JSON file with optional presentation settings for a supplied resume. If the profile is unavailable, the document opens with the default presentation. |
-| `data-example-url` | Substitute an example data endpoint, useful for an isolated local preview. |
+| `data-example-viewer` | An absolute HTTP or HTTPS URL for the example’s own Viewer. Both welcome links open its Visualizer. Older `#example/` links keep their view and filters. |
+| `data-example-url` | Set the JSON endpoint for an in-place example when `data-example-viewer` is omitted. |
 
 The host can listen on the mount for `viewer:ready` and `viewer:error`. Keep useful HTML visible until the first successful render. Test the initial page with scripts disabled, then block the manifest, styles, entry module, source file or a dynamic import independently.
 

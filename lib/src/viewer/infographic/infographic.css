@@ -1,6 +1,5 @@
 :where(.rv) .infographic {
   padding-top: clamp(22px, 2.5cqw, 36px);
-  --light-blue: #f0f5fb;
 }
 :where(.rv) .inf-head,
 :where(.rv) .series-label,
@@ -47,7 +46,7 @@
   letter-spacing: -0.04em;
 }
 :where(.rv) .inf-totals div:first-child dd {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .inf-totals a:hover {
   text-decoration: underline;
@@ -55,7 +54,7 @@
 }
 :where(.rv) .skill-history {
   padding: clamp(20px, 2.45cqw, 34px);
-  background: linear-gradient(112deg, #f0f5fb, #f7f9fb 68%, #edf3f9);
+  background: linear-gradient(112deg, var(--soft), var(--quiet) 68%, var(--soft));
   border-radius: 16px;
 }
 :where(.rv) .inf-head {
@@ -78,8 +77,8 @@
   width: 42px;
   height: 42px;
   background: var(--paper);
-  color: var(--blue);
-  border: 1px solid #ccdae7;
+  color: var(--accent);
+  border: 1px solid var(--rule);
   border-radius: 50%;
 }
 :where(.rv) .year-controls button:disabled {
@@ -88,7 +87,7 @@
 }
 :where(.rv) .year-controls button:not(:disabled):hover {
   background: white;
-  border-color: var(--blue);
+  border-color: var(--accent);
 }
 :where(.rv) .history-grid {
   display: grid;
@@ -130,7 +129,7 @@
   font-size: 13px;
   line-height: 1;
   letter-spacing: 0;
-  color: #4a637b;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 :where(.rv) .year-value {
@@ -153,7 +152,7 @@
   width: 14px;
   height: 14px;
   border: 2px solid white;
-  box-shadow: 0 1px 7px #17355333;
+  box-shadow: 0 1px 7px color-mix(in srgb, var(--ink) 20%, transparent);
 }
 :where(.rv) .year-plot input {
   position: absolute;
@@ -165,14 +164,14 @@
   cursor: ew-resize;
 }
 :where(.rv) .year-plot:focus-within {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent);
   outline-offset: 9px;
 }
 :where(.rv) .history-roles {
   flex-wrap: wrap;
   justify-content: start;
   gap: 2px 20px;
-  border-top: 1px solid #ccdae7;
+  border-top: 1px solid var(--rule);
   margin-top: 9px;
   padding-top: 9px;
   font-size: 14px;
@@ -184,7 +183,7 @@
 :where(.rv) .history-roles a {
   gap: 4px;
   font-weight: 540;
-  color: var(--blue);
+  color: var(--accent);
   min-height: 36px;
 }
 :where(.rv) .history-roles a:hover {
@@ -211,7 +210,7 @@
   text-align: left;
   padding: 7px 9px;
   min-height: 44px;
-  border-bottom: 1px solid #d6e0eb;
+  border-bottom: 1px solid var(--line);
   line-height: 1.3;
 }
 :where(.rv) .history-legend i {
@@ -229,7 +228,7 @@
 }
 :where(.rv) .history-legend button[aria-pressed='true'],
 :where(.rv) .history-legend button:hover {
-  color: #123e78;
+  color: var(--deep);
   background: white;
   border-radius: 6px;
   font-weight: 585;
@@ -241,7 +240,7 @@
 }
 :where(.rv) .inf-note a {
   text-decoration: underline;
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .scope {
   display: grid;
@@ -271,8 +270,8 @@
   height: 26px;
   font-style: normal;
   font-size: 13px;
-  background: #e4edf6;
-  color: #143f84;
+  background: var(--wash);
+  color: var(--deep);
   border-radius: 50%;
 }
 :where(.rv) .category-index button {
@@ -281,7 +280,7 @@
 }
 :where(.rv) .category-index [aria-pressed='true'] i {
   color: white;
-  background: #174480;
+  background: var(--deep);
 }
 :where(.rv) .category-index [aria-pressed='true'] {
   font-weight: 585;
@@ -320,7 +319,7 @@
 :where(.rv) .field-rank li i span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #2559aa, #469bb3);
+  background: linear-gradient(90deg, var(--line-art), var(--comparison));
   border-radius: 4px;
 }
 @container (max-width:1010px) {
@@ -476,7 +475,7 @@
   position: absolute;
   top: 0;
   height: 97.3%;
-  border-left: 1px dashed #3c5675;
+  border-left: 1px dashed var(--line-art);
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(.rv) .playing-years .year-dot {
@@ -509,7 +508,7 @@
   cursor: pointer;
 }
 :where(.rv) .radar .sector:hover {
-  fill: #1c5faa16;
+  fill: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 :where(.rv) .rank-controls,
 :where(.rv) .date-scale {

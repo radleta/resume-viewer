@@ -10,7 +10,7 @@
   flex-wrap: wrap;
 }
 :where(.rv) .demo-header .external {
-  color: #354861;
+  color: var(--ink2);
 }
 :where(.rv) .demo-header .product-logo {
   font-size: 22px;
@@ -29,7 +29,7 @@
   line-height: 1.04;
 }
 :where(.rv) .demo-hero h1 em {
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 450;
 }
 :where(.rv) .demo-hero > div > p {
@@ -51,11 +51,11 @@
   width: 100%;
   padding: 27px 30px 24px;
   border-radius: 15px;
-  box-shadow: 0 11px 36px #0a326317;
+  box-shadow: 0 11px 36px color-mix(in srgb, var(--ink) 9%, transparent);
   display: block;
 }
 :where(.rv) .demo-poster:hover {
-  color: #fff;
+  color: white;
 }
 :where(.rv) .demo-caption,
 :where(.rv) .peek-bottom,
@@ -67,7 +67,7 @@
 }
 :where(.rv) .demo-caption {
   font-size: 12px;
-  color: #c8dcf9;
+  color: var(--career-0);
   letter-spacing: 0.085em;
   text-transform: uppercase;
   font-weight: 525;
@@ -78,7 +78,7 @@
 }
 :where(.rv) .demo-poster p {
   font-size: 15px;
-  color: #cfdef3;
+  color: var(--career-0);
 }
 :where(.rv) .demo-poster .poster {
   max-height: 196px;
@@ -93,14 +93,14 @@
 }
 :where(.rv) .peek-bottom {
   font-size: 14px;
-  color: #c5d9f8;
+  color: var(--career-0);
 }
 :where(.rv) .peek-bottom span + span {
-  color: #a0f6e2;
+  color: var(--project-ink);
   font-weight: 540;
 }
 :where(.rv) .try-out {
-  border-top: 1px solid #bacee1;
+  border-top: 1px solid var(--rule);
   padding: 37px 0;
 }
 :where(.rv) .try-out h2 {
@@ -118,7 +118,7 @@
   justify-content: space-between;
   text-align: left;
   gap: 14px;
-  background: #f0f5fa;
+  background: var(--soft);
   border-radius: 8px;
   padding: 22px 17px;
   width: 100%;
@@ -128,7 +128,7 @@
   flex: 1;
 }
 :where(.rv) .demo-actions .ico {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .demo-actions > * > div b {
   font-size: 16px;
@@ -136,11 +136,11 @@
 :where(.rv) .demo-actions span {
   display: block;
   font-size: 13px;
-  color: #4b607a;
+  color: var(--muted);
   margin-top: 2px;
 }
 :where(.rv) .demo-actions > *:hover {
-  background: #e7effa;
+  background: var(--wash);
 }
 :where(.rv) .return-file {
   display: flex;
@@ -160,7 +160,7 @@
 :where(.rv) .drawer-content textarea {
   display: block;
   width: 100%;
-  border: 1px solid #abbcd2;
+  border: 1px solid var(--control);
   padding: 11px 13px;
   border-radius: 6px;
   font-size: 16px;
@@ -194,8 +194,8 @@
   gap: 13px;
   padding: 25px 12px;
   border-radius: 9px;
-  background: #edf4fc;
-  border: 1px dashed #87a7da;
+  background: var(--wash);
+  border: 1px dashed var(--control);
 }
 :where(.rv) .rv-input-data[type='file'] {
   background: transparent;
@@ -205,7 +205,7 @@
 }
 :where(.rv) .rv-import-message {
   font-size: 15px;
-  color: #993317;
+  color: var(--error);
   margin-top: 10px;
 }
 :where(.rv) .rv-open-form .link-row {
@@ -291,7 +291,7 @@
   }
 }
 @container (max-width:450px) {
-  :where(.rv) .demo-header .product-logo img {
+  :where(.rv) .demo-header .product-logo svg {
     width: 24px;
   }
   :where(.rv) .demo-header .product-logo {

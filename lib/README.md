@@ -36,7 +36,7 @@ The Viewer uses the URL fragment, document title, print events and keyboard shor
 | `#projects?sort=source` | Projects in source order |
 | `#json?part=projects&entry=0` | First project as formatted JSON |
 
-`#text` and `#reader` still open Resume. `#timeline`, `#connections` and `#source` still open Visualizer, Skills and JSON. The standalone app prefixes its examples and imports with `#example/`, `#sample/` or `#local/`. Use the built-in link action to get a public selection URL.
+`#text` and `#reader` still open Resume. `#timeline`, `#connections` and `#source` still open Visualizer, Skills and JSON. The standalone app uses `#sample/` for the fictional sample and `#local/` for imports. Set `example.viewerUrl` to an absolute HTTP or HTTPS address to link to a dedicated Viewer. Old `#example/` links then open the same view and filters there. Leave it unset to load `example.url` in place. Use the built-in link action to get a public selection URL.
 
 ## Project dates and palettes
 
@@ -51,7 +51,7 @@ Use the JSON Resume `startDate` and `endDate` fields to describe when the person
 | Neither | Keep the entry in Projects and in the list. |
 | Invalid or reversed | Show “Check dates” and omit the line. |
 
-A document can opt into `ink` or `graphite` via `custom.resumeViewer.palette`. The next choices are the host profile's `palette` and then Graphite. Other names are ignored. Only the host can provide brand assets and editorial selections. Keep `meta.theme` available for JSON Resume themes.
+A document can opt into `ink` or `graphite` via `custom.resumeViewer.palette`. The next choices are the host profile's `palette` and then Graphite. Other names are ignored. The palette covers navigation, all six views, diagrams, dialogs and print. The welcome page uses Graphite. Its poster can use `example.palette`, which also supplies the fallback palette for an in-place example. A linked Viewer chooses its own palette. Only the host can provide brand assets and editorial selections. Keep `meta.theme` available for JSON Resume themes.
 
 ```json
 {

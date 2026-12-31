@@ -21,7 +21,7 @@ function BraidUI({ pair }: { pair: Pair }) {
         <g
           key={side}
           transform={side ? 'rotate(180 430 105)' : undefined}
-          stroke={side ? '#62e2dc' : '#6fb4ff'}
+          stroke={side ? 'var(--strand-alt)' : 'var(--strand)'}
         >
           {Array.from({ length: count }, (_, n) => {
             const t = n / (count - 1);

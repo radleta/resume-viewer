@@ -59,12 +59,8 @@ function serve(folder, port, personal) {
           content
             .toString()
             .replace(
-              'id="resume-viewer"',
-              'id="resume-viewer" data-example-url="http://' +
-                server +
-                ':' +
-                personalPort +
-                '/data/resume.json"',
+              'https://resume.richardadleta.com/',
+              'http://' + server + ':' + personalPort + '/',
             ),
         );
       }

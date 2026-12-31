@@ -28,7 +28,7 @@ async function getProfile(path: string): Promise<ViewerProfile | undefined> {
 }
 
 async function start(element: HTMLElement) {
-  const { jsonResumeUrl, viewerProfile, exampleUrl } = element.dataset;
+  const { jsonResumeUrl, viewerProfile, exampleUrl, exampleViewer } = element.dataset;
   let profile: ViewerProfile | undefined;
   if (jsonResumeUrl && viewerProfile) {
     try {
@@ -52,7 +52,7 @@ async function start(element: HTMLElement) {
       <ResumeViewer
         jsonResumeUrl={jsonResumeUrl}
         profile={profile}
-        example={exampleUrl ? { ...example, url: exampleUrl } : example}
+        example={{ ...example, url: exampleUrl || example.url, viewerUrl: exampleViewer }}
         publisher={publisher}
         onReady={ready}
         onError={error}

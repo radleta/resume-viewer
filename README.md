@@ -15,7 +15,7 @@ node scripts/preview.mjs ../resume
 
 Open the [public app](http://127.0.0.1:4005/) or [personal resume](http://127.0.0.1:4006/#resume). The preview serves the two sites from different loopback origins so it exercises real manifest requests, fonts and dynamic imports. The personal checkout is optional. Use `node scripts/preview.mjs --standalone` for the app alone. `VIEWER_PORT` and `RESUME_PORT` override the ports.
 
-Try [Infographic](http://127.0.0.1:4006/#infographic) with the personal host, or [the same data in the public app](http://127.0.0.1:4005/#example/infographic). Try a skill combination, open one of its roles, then play the years and compare Duration with History. Choose **Maya Ellis** for a short example with fewer dates. **Print / PDF** offers highlights or a detailed print. Hosts with file links also offer **Print / Downloads**.
+Open the [public Viewer](http://127.0.0.1:4005/). Richard’s Ink example opens his [personal Visualizer](http://127.0.0.1:4006/#visualizer). Older links such as [#example/infographic](http://127.0.0.1:4005/#example/infographic) keep the requested view and selection on that host. Try a skill combination, open one of its roles, then play the years and compare Duration with History. Choose [Maya Ellis](http://127.0.0.1:4005/#sample/resume) to try the public Graphite palette with a short fictional resume. **Print / PDF** offers highlights or a detailed print. Hosts with file links also offer **Print / Downloads**.
 
 ## What the views mean
 
@@ -52,7 +52,7 @@ Skills use explicit dates where available and otherwise inherit their job dates.
 
 Choose or drop a UTF-8 `.json` file, paste JSON, or open a public HTTPS URL that accepts cross-origin reads. The document needs `basics.name`. The limit is 2 MiB. Local inputs stay in memory in this tab. Returning to the start page offers **Forget file**. Replacing the input or reloading also clears it. Private links use numbered references. They cannot carry a file to another device.
 
-A URL import contacts the server you specify. The example fetches the public data when you open it. Uploaded avatars and remote images are ignored. A host can opt into its own artwork. Visiting an external link, copying data and saving a file are explicit actions.
+A URL import contacts the server you specify. Richard’s example links to his resume site. If a visitor has a file open, the link opens in a new tab to preserve the file. Maya’s sample works entirely in the current tab. Uploaded avatars and remote images are ignored. A host can opt into its own artwork. Visiting an external link, copying data and saving a file are explicit actions.
 
 ## Engineering
 

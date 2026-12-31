@@ -4,17 +4,7 @@ import { IconUI } from '../IconUI';
 import { useViewer } from '../ViewerHook';
 import { duration, monthsThrough, type Analysis, type Series } from './AnalysisModel';
 
-const inks = [
-  '#1559ba',
-  '#03766f',
-  '#8462ad',
-  '#b25a25',
-  '#43788f',
-  '#b04464',
-  '#617235',
-  '#5062bb',
-];
-const ink = (i: number) => inks[i % inks.length];
+const ink = (i: number) => `var(--series-${i % 8})`;
 
 function graph(series: Series[], from: number, to: number) {
   const first = from - 1;
@@ -169,7 +159,7 @@ export function HistoryUI({ analysis, series, selected, year, choose, seek }: Hi
                   x2="1000"
                   y1={y(n)}
                   y2={y(n)}
-                  stroke={n ? '#cbd6e2' : '#8e9fb0'}
+                  stroke={n ? 'var(--rule)' : 'var(--control)'}
                   strokeDasharray={n ? '3 5' : undefined}
                 />
               ))}

@@ -1,12 +1,12 @@
 :where(.rv) .night,
 :where(.rv) .demo-poster {
-  color: #fafbfd;
+  color: white;
 }
 :where(.rv) .night {
   padding: 39px 0 24px;
 }
 :where(.rv) .night .kicker {
-  color: #afcbee;
+  color: var(--slate);
 }
 :where(.rv) .chart-heading,
 :where(.rv) .legend,
@@ -36,14 +36,14 @@
   color: var(--career-0);
 }
 :where(.rv) .night .segment > .chosen {
-  color: #102746;
-  background: #f8fafc;
+  color: var(--ink);
+  background: white;
 }
 :where(.rv) .night .segment > a:hover:not(.chosen) {
   background: var(--curve-glow);
 }
 :where(.rv) .night :focus-visible {
-  outline-color: #9ad7ff;
+  outline-color: var(--foam);
 }
 :where(.rv) .plot {
   position: relative;
@@ -73,7 +73,7 @@
   opacity: 0.14;
 }
 :where(.rv) .plot g[data-near] .diamond {
-  stroke: #fff;
+  stroke: white;
   stroke-width: 2;
 }
 :where(.rv) .plot-hint {
@@ -84,8 +84,8 @@
   left: 0;
   padding: 6px 10px;
   font-weight: 520;
-  color: #142849;
-  background: #eef6ff;
+  color: var(--ink);
+  background: var(--curve-selected);
   border-radius: 5px;
   max-width: min(95%, 610px);
   font-size: 14px;
@@ -151,7 +151,7 @@
 }
 :where(.rv) .plot .peak:hover {
   background: var(--btn-surface);
-  color: #fff;
+  color: white;
 }
 :where(.rv) .plot.poster .tick {
   font-size: 11px;
@@ -166,7 +166,7 @@
   gap: 23px;
 }
 :where(.rv) .legend-item {
-  color: #e6f0ff;
+  color: var(--career-0);
   text-transform: none;
   font-weight: 440;
   font-size: 14px;
@@ -175,7 +175,7 @@
 :where(.rv) .legend small {
   font-size: 13px;
   padding-left: 23px;
-  border-left: 1px solid #4b6790;
+  border-left: 1px solid var(--career-2);
 }
 :where(.rv) .legend i {
   background: var(--foam);
@@ -196,7 +196,7 @@
   gap: 8px;
 }
 :where(.rv) .step .icon-only {
-  border: 1px solid #b9cbe2;
+  border: 1px solid var(--rule);
 }
 :where(.rv) .spotlight h2 {
   font-size: clamp(37px, 3.6cqw, 51px);
@@ -226,8 +226,8 @@
   align-items: center;
   gap: 9px;
   color: var(--muted);
-  background: #fff;
-  border: 1px solid #b2c2d2;
+  background: white;
+  border: 1px solid var(--control);
   padding: 0 12px;
   border-radius: 7px;
   min-height: 39px;
@@ -242,17 +242,17 @@
   outline: none;
 }
 :where(.rv) .finder:focus-within {
-  box-shadow: 0 0 0 2px var(--blue);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 :where(.rv) .finder input::placeholder {
-  color: #586e82;
+  color: var(--muted);
 }
 :where(.rv) .skills-list {
   overflow: auto;
   position: relative;
   overscroll-behavior: auto;
   scrollbar-width: thin;
-  scrollbar-color: #8aa6c5 transparent;
+  scrollbar-color: var(--control) transparent;
 }
 :where(.rv) .event-list {
   border-block: 1px solid var(--line);
@@ -274,7 +274,7 @@
   margin-top: 8px;
 }
 :where(.rv) .entry-examples li::marker {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .to-chart {
   margin-top: 24px;
@@ -330,13 +330,13 @@
   color: var(--muted);
 }
 :where(.rv) .event.chosen {
-  background: #eaf1fb;
+  background: var(--wash);
 }
 :where(.rv) .event.chosen b {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .event:hover {
-  background: #eff5fa;
+  background: var(--soft);
 }
 :where(.rv) .event:focus-visible,
 :where(.rv) .skills-list a:focus-visible {
@@ -347,15 +347,12 @@
   padding: 16px;
   color: var(--muted);
 }
-/* The infographic uses the counted, selectable records as its legend. */
+/* Skills and the records that use them. */
 :where(.rv) .rv-page[data-view='connections'] {
-  background: #f5f9f8;
+  background: var(--quiet);
 }
 :where(.rv) .rv-page[data-view='connections'] .header {
-  background: #fbfdfc;
-}
-:where(.rv) .connections {
-  --teal: #175c58;
+  background: var(--paper);
 }
 :where(.rv) .map-head {
   display: flex;
@@ -372,11 +369,11 @@
   max-width: 32ch;
   line-height: 1.55;
   margin-bottom: 4px;
-  color: #3b585a;
+  color: var(--ink2);
 }
 :where(.rv) .map-head .kicker,
 :where(.rv) .fact-lead .kicker {
-  color: var(--teal);
+  color: var(--accent);
 }
 :where(.rv) .map {
   display: grid;
@@ -385,7 +382,7 @@
 }
 :where(.rv) .topic-pane {
   padding: 26px 0 0;
-  border-top: 1px solid #b8cfcc;
+  border-top: 1px solid var(--rule);
 }
 :where(.rv) .topic-pane h2 {
   display: flex;
@@ -405,15 +402,15 @@
 :where(.rv) .topic-pane .finder {
   margin-bottom: 16px;
   min-height: 43px;
-  border-color: #b1c8c8;
+  border-color: var(--rule);
 }
 :where(.rv) .skills-list {
   max-height: 520px;
-  scrollbar-color: #a2bcb5 transparent;
+  scrollbar-color: var(--rule) transparent;
   padding-right: 5px;
 }
 :where(.rv) .skills-list a {
-  border-bottom: 1px solid #d5e1e0;
+  border-bottom: 1px solid var(--line);
   padding: 14px 16px;
   font-size: 16px;
   font-weight: 490;
@@ -429,19 +426,19 @@
 }
 :where(.rv) .skills-list a.on {
   color: white;
-  background: #164e52;
+  background: var(--deep);
   border-radius: 6px;
   font-weight: 535;
 }
 :where(.rv) .skills-list .on span + span {
-  color: #d8f4f0;
+  color: var(--curve-selected);
 }
 :where(.rv) .skills-list a:hover:not(.on) {
-  background: #e3eeef;
-  color: #205455;
+  background: var(--wash);
+  color: var(--deep);
 }
 :where(.rv) .skills-list a.on:focus-visible {
-  outline-color: #88fff2;
+  outline-color: var(--foam);
 }
 :where(.rv) .wires {
   position: relative;
@@ -455,7 +452,7 @@
   height: 100%;
 }
 :where(.rv) .facts {
-  border-top: 1px solid #b8cfcc;
+  border-top: 1px solid var(--rule);
 }
 :where(.rv) .fact-lead {
   padding: 26px 0 22px;
@@ -468,7 +465,7 @@
 :where(.rv) .explain p,
 :where(.rv) .empty-tip {
   font-size: 16px;
-  color: #455d68;
+  color: var(--muted);
   max-width: 58ch;
 }
 :where(.rv) .kinds {
@@ -476,7 +473,7 @@
   gap: 25px;
   font-size: 14px;
   font-weight: 555;
-  color: #42585b;
+  color: var(--ink2);
 }
 :where(.rv) .kinds a {
   display: flex;
@@ -486,8 +483,8 @@
   border-bottom: 3px solid transparent;
 }
 :where(.rv) .kinds a.on {
-  color: #144645;
-  border-color: #195c55;
+  color: var(--deep);
+  border-color: var(--accent);
 }
 :where(.rv) .kinds b {
   font-size: 13px;
@@ -499,19 +496,19 @@
   justify-content: space-between;
   padding: 20px 19px;
   gap: 18px;
-  background: #fcfefd;
-  border: 1px solid #d6e1e0;
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-width: 1px 0 0;
 }
 :where(.rv) .result:last-of-type {
-  border-bottom: 1px solid #d6e1e0;
+  border-bottom: 1px solid var(--line);
 }
 :where(.rv) .result-meta {
   display: flex;
   align-items: center;
   gap: 16px;
   font-size: 13px;
-  color: #476066;
+  color: var(--muted);
 }
 :where(.rv) .result h3 {
   font-size: 21px;
@@ -519,18 +516,18 @@
 }
 :where(.rv) .result p {
   font-size: 15px;
-  color: #3c545b;
+  color: var(--ink2);
 }
 :where(.rv) .result:hover {
-  color: var(--teal);
-  background: #ecf4f2;
+  color: var(--accent);
+  background: var(--wash);
 }
 :where(.rv) .explain,
 :where(.rv) .no-match {
   margin: 18px 0;
 }
 :where(.rv) .explain summary {
-  color: var(--teal);
+  color: var(--accent);
 }
 :where(.rv) .explain p {
   font-size: 14px;
@@ -607,14 +604,14 @@
   font-size: 13px;
 }
 :where(.rv) .code-grid nav .on {
-  background: #e6eef9;
+  background: var(--wash);
   border-radius: 6px;
   color: var(--deep);
 }
 :where(.rv) .code {
-  background: #122339;
+  background: var(--curve-ground);
   border-radius: 12px;
-  color: #ecf4ff;
+  color: var(--career-0);
   min-width: 0;
   overflow: hidden;
   align-self: start;
@@ -624,7 +621,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  border-bottom: 1px solid #344d68;
+  border-bottom: 1px solid var(--curve-glow);
   padding: 12px 20px;
   min-height: 60px;
   flex-wrap: wrap;
@@ -637,7 +634,7 @@
 }
 :where(.rv) .code > div span,
 :where(.rv) .code .text-link {
-  color: #a9d7ff;
+  color: var(--project-ink);
   font-size: 14px;
 }
 :where(.rv) .code pre {
@@ -645,7 +642,7 @@
   padding: 22px 25px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #e2eefe;
+  color: var(--career-0);
   font:
     14px/1.6 ui-monospace,
     SFMono-Regular,
@@ -656,7 +653,7 @@
 }
 :where(.rv) .code pre:focus-visible {
   outline-offset: -3px;
-  outline-color: #79c6ff;
+  outline-color: var(--foam);
 }
 @container (max-width:1000px) {
   :where(.rv) .below-chart {
@@ -744,7 +741,7 @@
   }
   :where(.rv) .skills-list {
     max-height: 146px;
-    border-bottom: 1px solid #d2e1df;
+    border-bottom: 1px solid var(--line);
     overscroll-behavior: auto;
   }
   :where(.rv) .skills-list a {
@@ -949,7 +946,7 @@
     flex: none;
     gap: 10px;
     border-radius: 6px;
-    background: #e4eeeb;
+    background: var(--wash);
     border: 0;
     max-width: 88%;
     white-space: normal;
@@ -964,14 +961,14 @@
   }
   :where(.rv) .skills-list a span + span {
     font-size: 13px;
-    color: #35574f;
+    color: var(--muted);
   }
   :where(.rv) .fact-lead {
     padding: 18px 0 13px;
   }
   :where(.rv) .results {
     margin-left: 7px;
-    border-left: 1px solid #83b9bb;
+    border-left: 1px solid var(--control);
     padding-left: 14px;
   }
   :where(.rv) .result {
@@ -984,7 +981,7 @@
     left: -15px;
     top: 50%;
     height: 1px;
-    background: #83b9bb;
+    background: var(--control);
     width: 15px;
   }
   :where(.rv) .result:after {
@@ -995,14 +992,14 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #287575;
-    border: 1.5px solid #f5f9f8;
+    background: var(--accent);
+    border: 1.5px solid var(--quiet);
   }
 }
 
 :where(.rv) .kinds .trace-link {
   margin-left: auto;
-  color: var(--teal);
+  color: var(--accent);
 }
 :where(.rv) .kinds .trace-link:hover {
   text-decoration: underline;
@@ -1049,14 +1046,14 @@
   min-height: 32px;
 }
 :where(.rv) .trace-heading a + a {
-  color: #d1e3fe;
+  color: var(--career-0);
   font-size: 14px;
 }
 :where(.rv) .trace-heading a:hover {
   text-decoration: underline;
 }
 :where(.rv) .night .trace-heading a:hover {
-  color: #fff;
+  color: white;
 }
 :where(.rv) .rv-page .skip-link {
   position: absolute;
@@ -1065,7 +1062,7 @@
   opacity: 0;
   pointer-events: none;
   background: var(--paper);
-  color: var(--blue);
+  color: var(--accent);
   padding: 10px 12px;
   z-index: 7;
 }
@@ -1092,9 +1089,9 @@
 }
 :where(.rv) .topic-order select {
   padding: 6px 8px;
-  border: 1px solid #a2bcb5;
+  border: 1px solid var(--rule);
   background: white;
-  color: #163f46;
+  color: var(--pen);
   border-radius: 6px;
   min-height: 38px;
   cursor: pointer;
@@ -1107,7 +1104,7 @@
 }
 :where(.rv) .skill-duration {
   font-weight: 580;
-  color: #154f55;
+  color: var(--deep);
   margin-top: 10px;
 }
 :where(.rv) .latest-first {

@@ -4,7 +4,6 @@
 :where(.rv) .infographic .story-body {
   --gutter: clamp(46px, 5.4cqw, 78px);
   --body-size: clamp(16px, 1.24cqw, 18px);
-  --sea: #06726d;
   font-size: var(--body-size);
 }
 :where(.rv) .infographic .story-body > section + section {
@@ -35,7 +34,7 @@
   letter-spacing: -0.048em;
 }
 :where(.rv) .inf-portrait-layout .kicker {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .inf-title {
   color: var(--ink2);
@@ -53,11 +52,11 @@
 }
 :where(.rv) .inf-summary a,
 :where(.rv) .inf-links a {
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .inf-summary a {
   text-decoration: underline;
-  text-decoration-color: #aac4e7;
+  text-decoration-color: var(--light);
 }
 :where(.rv) .inf-summary a:hover,
 :where(.rv) .inf-links a:hover {
@@ -111,7 +110,7 @@
 }
 :where(.rv) .dial span {
   font-size: 14px;
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 570;
   letter-spacing: 0.015em;
 }
@@ -134,10 +133,19 @@
 :where(.rv) .pairing {
   color: white;
   background:
-    radial-gradient(ellipse at 90% 15%, #13496460, transparent 53%),
-    radial-gradient(ellipse at 0% 70%, #19458a88, transparent 57%), #081e3a;
-  --ink2: #d2e3f4;
-  --blue: #ace6ff;
+    radial-gradient(
+      ellipse at 90% 15%,
+      color-mix(in srgb, var(--strand-alt) 10%, transparent),
+      transparent 53%
+    ),
+    radial-gradient(
+      ellipse at 0% 70%,
+      color-mix(in srgb, var(--strand) 13%, transparent),
+      transparent 57%
+    ),
+    var(--curve-ground);
+  --ink2: var(--career-0);
+  --accent: var(--foam);
   padding: clamp(22px, 2.5cqw, 38px);
   border-radius: 18px;
   overflow: clip;
@@ -166,7 +174,7 @@
   border: 1px solid var(--line);
 }
 :where(.rv) .pairing .pattern-controls button {
-  border-color: #ffffff45;
+  border-color: rgb(255 255 255 / 27%);
 }
 :where(.rv) .pattern-controls button:hover {
   border-color: currentColor;
@@ -194,16 +202,16 @@
 }
 :where(.rv) .crossing h3 {
   font: 450 clamp(22px, 2.08cqw, 32px) / 1.17 var(--serif);
-  color: #dcf0ff;
+  color: var(--career-0);
   text-wrap: balance;
   text-shadow:
-    0 0 15px #061c36,
-    0 2px 4px #001632,
-    0 -1px 4px #061122;
+    0 0 15px var(--curve-ground),
+    0 2px 4px var(--curve-ground),
+    0 -1px 4px var(--curve-ground);
   letter-spacing: -0.02em;
 }
 :where(.rv) .crossing h3:last-child {
-  color: #acffed;
+  color: var(--strand-label);
 }
 :where(.rv) .paired-count {
   display: flex;
@@ -216,15 +224,20 @@
   min-width: 112px;
   margin: auto;
   font-size: 14px;
-  color: #c9e7ff;
+  color: var(--career-0);
   font-weight: 480;
-  background: radial-gradient(circle at 30% 0%, #23598e 0%, #103462 43%, #082349 72%);
-  border: 1px solid #78d4ebaa;
+  background: radial-gradient(
+    circle at 30% 0%,
+    color-mix(in srgb, var(--curve-glow), var(--strand) 27%) 0%,
+    var(--btn-surface) 43%,
+    var(--curve-ground) 72%
+  );
+  border: 1px solid color-mix(in srgb, var(--strand) 67%, transparent);
   box-shadow:
-    0 0 0 7px #8fcef016,
-    0 0 0 8px #91c8f747,
-    0 0 45px #198bd15c,
-    inset 0 0 20px #41becd30;
+    0 0 0 7px color-mix(in srgb, var(--strand) 9%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--strand) 28%, transparent),
+    0 0 45px color-mix(in srgb, var(--strand) 28%, transparent),
+    inset 0 0 20px color-mix(in srgb, var(--strand-alt) 19%, transparent);
 }
 :where(.rv) .paired-count strong {
   font: 450 clamp(43px, 4.9cqw, 74px) / 1 var(--serif);
@@ -249,7 +262,7 @@
   margin-top: 18px;
 }
 :where(.rv) .match-list a {
-  border-top: 1px solid #88b5d441;
+  border-top: 1px solid color-mix(in srgb, var(--slate) 25%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -268,7 +281,7 @@
 }
 :where(.rv) .match-list small {
   display: block;
-  color: #a8e9eb;
+  color: var(--project-ink);
   font-size: 13px;
   margin-top: 4px;
 }
@@ -290,7 +303,7 @@
 }
 :where(.rv) .reach h2 em {
   font-weight: 485;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 1.5em;
   font-style: normal;
   line-height: 0.85;
@@ -332,19 +345,19 @@
 :where(.rv) .reach-plot i i {
   flex: 1;
   max-width: 12px;
-  background: #dce4eb;
+  background: var(--line);
   border-radius: 50%;
   aspect-ratio: 1;
 }
 :where(.rv) .reach-plot i .filled {
-  background: var(--blue);
+  background: var(--accent);
 }
 :where(.rv) .reach-plot a:hover .filled {
-  background: var(--sea);
+  background: var(--comparison);
 }
 :where(.rv) .reach-plot .breadth-bar {
   border-radius: 5px;
-  background: #dce4eb;
+  background: var(--line);
 }
 :where(.rv) .reach-plot .breadth-bar i {
   flex: none;
@@ -378,11 +391,11 @@
 }
 :where(.rv) .focus-bar i {
   display: block;
-  background: linear-gradient(90deg, #123f97, #3586d2);
+  background: linear-gradient(90deg, var(--deep), var(--mark));
   height: 15px;
 }
 :where(.rv) .focus-bar i + i {
-  background: var(--sea);
+  background: var(--comparison);
 }
 :where(.rv) .period h3 {
   display: flex;
@@ -394,11 +407,11 @@
 }
 :where(.rv) .period strong {
   font: 465 54px/1 var(--serif);
-  color: var(--blue);
+  color: var(--accent);
   letter-spacing: -0.055em;
 }
 :where(.rv) .period + .period strong {
-  color: var(--sea);
+  color: var(--comparison);
 }
 :where(.rv) .period div {
   display: flex;
@@ -410,16 +423,16 @@
   font-size: 14px;
   line-height: 1.25;
   border-radius: 5px;
-  background: #eaf1f9;
+  background: var(--wash);
   color: var(--ink2);
   padding: 7px 11px;
 }
 :where(.rv) .period + .period div > * {
-  background: #e1f0ee;
+  background: var(--comparison-wash);
 }
 :where(.rv) .period div button {
   font-weight: 590;
-  color: var(--blue);
+  color: var(--accent);
 }
 :where(.rv) .period div > *:hover {
   text-decoration: underline;
@@ -464,8 +477,8 @@
   font-weight: 560;
 }
 :where(.rv) .org-choice[aria-pressed='true'] {
-  color: var(--blue);
-  background: #eaf1f9;
+  color: var(--accent);
+  background: var(--wash);
 }
 :where(.rv) .org-choice b {
   font-size: 13px;
@@ -485,7 +498,7 @@
   color: var(--ink);
   border-radius: 6px;
   padding: 9px 10px;
-  border: 1px solid #b9c5d4;
+  border: 1px solid var(--rule);
   font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -507,9 +520,9 @@
 }
 :where(.rv) .proof-line {
   color: var(--ink2);
-  background: #eff4fa;
+  background: var(--wash);
   padding: 13px 18px;
-  border-left: 2px solid #6397cf;
+  border-left: 2px solid var(--shade);
   font-size: 15px;
   display: block;
   margin-top: 12px;
@@ -523,14 +536,14 @@
 }
 :where(.rv) .recent-item {
   display: block;
-  border-top: 2px solid #3467ad;
+  border-top: 2px solid var(--mark);
   padding-top: 16px;
 }
 :where(.rv) .recent-item:nth-child(2) {
-  border-color: #358783;
+  border-color: var(--comparison);
 }
 :where(.rv) .recent-item:nth-child(3) {
-  border-color: #8199bb;
+  border-color: var(--shade);
 }
 :where(.rv) .recent-item span,
 :where(.rv) .study h3 a {

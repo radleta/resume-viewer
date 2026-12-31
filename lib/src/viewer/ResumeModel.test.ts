@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildResume } from './ResumeModel';
 import { calendar, dates } from './CalendarModel';
 import { byteLimit, decode, parseDocument, readFile, requestText, safeUrl } from './DocumentModel';
-import { parseRoute, address } from './RouteModel';
+import { parseRoute, address, exampleDestination } from './RouteModel';
 import { arc, layout, dateRange, timelineState } from './timeline/TimelineModel';
 
 const input = {
@@ -203,6 +203,27 @@ describe('resume index and timeline', () => {
   });
 });
 describe('navigation', () => {
+  it('moves old example links to a configured host and keeps the view and selection', () => {
+    const example = {
+      name: 'Jo Ng',
+      title: 'Designer',
+      work: [],
+      projects: [],
+      url: 'https://example.org/data/resume.json',
+      viewerUrl: 'https://example.org/jo/',
+    };
+    const route = parseRoute('#example/connections?topic=C%2B%2B&detail=a+role', false);
+    expect(exampleDestination(example, route.view, route.params)).toBe(
+      'https://example.org/jo/#skills?topic=C%2B%2B&detail=a+role',
+    );
+    expect(exampleDestination(example, parseRoute('#example', false).view)).toBe(
+      'https://example.org/jo/#visualizer',
+    );
+    expect(exampleDestination(undefined, 'timeline')).toBeUndefined();
+    for (const viewerUrl of [undefined, '', 'javascript:alert(1)', 'https://a:b@example.org']) {
+      expect(exampleDestination({ ...example, viewerUrl }, 'timeline')).toBeUndefined();
+    }
+  });
   it('keeps personal and demo modes apart, supports old labels and round trips punctuation', () => {
     expect(parseRoute('', true).welcome).toBe(false);
     expect(parseRoute('', false).welcome).toBe(true);

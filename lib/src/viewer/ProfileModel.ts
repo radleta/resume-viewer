@@ -53,6 +53,9 @@ export type ProjectFeature = z.infer<typeof feature>;
 export type RoleFeature = z.infer<typeof role>;
 export interface Example {
   url: string;
+  // An example can have a dedicated, branded host. Keep its palette local to the poster.
+  viewerUrl?: string;
+  palette?: ViewerProfile['palette'];
   name: string;
   title: string;
   // Only calendar ranges are needed to draw a preview before the user opts in.
