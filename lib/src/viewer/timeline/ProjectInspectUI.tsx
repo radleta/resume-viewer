@@ -49,7 +49,7 @@ export function ProjectSpanUI({ entry }: { entry: Entry }) {
                   cy={edge.height(x)}
                   r="3.8"
                   strokeWidth="1.7"
-                  fill="var(--project-paper,white)"
+                  fill="var(--project-paper,var(--cutout))"
                 />
               );
             })}

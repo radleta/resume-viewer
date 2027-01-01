@@ -86,7 +86,7 @@
   color: var(--muted);
 }
 :where(.rv) .year-controls button:not(:disabled):hover {
-  background: white;
+  background: var(--surface);
   border-color: var(--accent);
 }
 :where(.rv) .history-grid {
@@ -143,7 +143,7 @@
 :where(.rv) .year-dot {
   width: 8px;
   height: 8px;
-  border: 1px solid white;
+  border: 1px solid var(--cutout);
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
@@ -151,8 +151,8 @@
   z-index: 1;
   width: 14px;
   height: 14px;
-  border: 2px solid white;
-  box-shadow: 0 1px 7px color-mix(in srgb, var(--ink) 20%, transparent);
+  border: 2px solid var(--cutout);
+  box-shadow: 0 1px 7px color-mix(in srgb, var(--shadow) 20%, transparent);
 }
 :where(.rv) .year-plot input {
   position: absolute;
@@ -229,7 +229,7 @@
 :where(.rv) .history-legend button[aria-pressed='true'],
 :where(.rv) .history-legend button:hover {
   color: var(--deep);
-  background: white;
+  background: var(--surface);
   border-radius: 6px;
   font-weight: 585;
 }
@@ -279,7 +279,7 @@
   padding-inline: 4px;
 }
 :where(.rv) .category-index [aria-pressed='true'] i {
-  color: white;
+  color: var(--on-accent);
   background: var(--deep);
 }
 :where(.rv) .category-index [aria-pressed='true'] {

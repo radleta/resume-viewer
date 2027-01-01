@@ -1,7 +1,12 @@
 /* Graphite is the public default. The palette lives on the Viewer, not
    the document, so embedded instances and their print sheets stay independent. */
 .rv {
+  color-scheme: light only;
   --paper: #fcfcfa;
+  --surface: white;
+  --on-accent: white;
+  --on-selection: var(--curve-selected);
+  --cutout: white;
   --ink: #19282a;
   --ink2: #35484a;
   --muted: #506365;
@@ -41,6 +46,8 @@
 
   /* Dark charts, the Visualizer opening and JSON. */
   --curve-ground: #202529;
+  --curve-text: #19282a;
+  --curve-action: #0c4943;
   --curve-glow: #344349;
   --foam: #a1d7ce;
   --slate: #c2d0d4;
@@ -58,7 +65,7 @@
   --strand-alt: #e2bb81;
   --strand-label: #f8e2ba;
 
-  /* Small timeline printed on the light page. */
+  /* Small timeline on the reading surface. */
   --mini-0: #394f58;
   --mini-1: #526872;
   --mini-2: #72868a;
@@ -104,6 +111,8 @@
   --series-7: #5062bb;
 
   --curve-ground: #111e2c;
+  --curve-text: #142236;
+  --curve-action: #103b8e;
   --curve-glow: #193963;
   --foam: #83b6ff;
   --slate: #c6d8ef;
@@ -124,4 +133,128 @@
   --mini-2: #698ed0;
   --mini-project: #245dac;
   --mini-guide: #7f9cbd;
+}
+
+/* The Ink example card sits inside Graphite. Resolve references to ink
+   and rule on the card as well as on the surrounding Viewer. */
+.rv,
+:where(.rv) .demo-poster {
+  --shadow: var(--ink);
+  --curve-edge: transparent;
+}
+
+/* The device controls the paper, independently of each document's
+   palette. The theater and code panels keep their own dark colors. */
+@media screen and (prefers-color-scheme: dark) {
+  .rv,
+  :where(.rv) .demo-poster {
+    --shadow: #020911;
+    --curve-edge: var(--rule);
+  }
+  .rv {
+    color-scheme: dark;
+    --surface: var(--soft);
+    --on-selection: var(--on-accent);
+    --cutout: var(--paper);
+    --paper: #152022;
+    --ink: #f3faf7;
+    --ink2: #d2e2df;
+    --muted: #a8c0bd;
+    --line: #33484a;
+    --rule: #496163;
+    --control: #728f8c;
+    --quiet: #172527;
+    --soft: #1d3031;
+    --wash: #233a3a;
+    --tint: #2e4b47;
+    --accent: #83dace;
+    --deep: #adeee3;
+    --focus: #6ee5cf;
+    --pen: #d6ede8;
+    --line-art: #93b5b2;
+    --mark: #69c5b8;
+    --shade: #63a89b;
+    --light: #478277;
+    --highlight: #579787;
+    --comparison: #b5c6c8;
+    --comparison-wash: #273b3d;
+    --mini-0: #b4cacc;
+    --mini-1: #97acae;
+    --mini-2: #93a4a9;
+    --mini-project: #a2e4d6;
+    --mini-guide: #8ba6a3;
+    --project-label: #f9cc90;
+    --project-dot: #eab273;
+    --error: #ffb39a;
+    --series-0: #80d7c7;
+    --series-1: #f4bd83;
+    --series-2: #cda1df;
+    --series-3: #a5dca0;
+    --series-4: #bbcad3;
+    --series-5: #f2949f;
+    --series-6: #e3da79;
+    --series-7: #6eafad;
+    --on-accent: #0e2625;
+  }
+  .rv[data-palette='ink'],
+  :where(.rv) .demo-poster[data-palette='ink'] {
+    --paper: #111e2c;
+    --ink: #fcfcfa;
+    --ink2: #d3dfed;
+    --muted: #aabcce;
+    --line: #2a3c50;
+    --rule: #394e64;
+    --control: #6f89a7;
+    --quiet: #132335;
+    --soft: #182d43;
+    --wash: #1e3854;
+    --tint: #264563;
+    --accent: #83b6ff;
+    --deep: #bad7ff;
+    --focus: #a1d7ff;
+    --pen: #d4e4fc;
+    --line-art: #8aadd5;
+    --mark: #6aa4ee;
+    --shade: #5089ce;
+    --light: #456c9b;
+    --highlight: #689ed5;
+    --comparison: #73ded9;
+    --comparison-wash: #1e3d47;
+    --mini-0: #d5e1fc;
+    --mini-1: #99bce9;
+    --mini-2: #7198e7;
+    --mini-project: #9ecbff;
+    --mini-guide: #87a4c6;
+    --project-label: #efc889;
+    --project-dot: #e7b269;
+    --series-0: #83b6ff;
+    --series-1: #72dfd9;
+    --series-2: #caadf4;
+    --series-3: #e9aa78;
+    --series-4: #85d8ef;
+    --series-5: #f6a2b9;
+    --series-6: #b5cf76;
+    --series-7: #959bf8;
+    --on-accent: #0b1a2e;
+  }
+}
+
+/* The system can flatten the chart's night sky to white. SVG strokes
+   need the same foreground and background pair as the surrounding text. */
+@media (forced-colors: active) {
+  :where(.rv) .plot svg {
+    --curve-ground: Canvas;
+    --career-0: CanvasText;
+    --career-1: CanvasText;
+    --career-2: CanvasText;
+    --curve-guide: CanvasText;
+    --foam: LinkText;
+    --project-ink: LinkText;
+    --curve-hover: Highlight;
+    --curve-selected: Highlight;
+  }
+  :where(.rv) .braid {
+    --strand: LinkText;
+    --strand-alt: CanvasText;
+  }
 }

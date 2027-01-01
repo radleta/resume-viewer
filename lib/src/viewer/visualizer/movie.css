@@ -309,7 +309,7 @@
 :where(.rv) .cinema-controls .toggle-movie {
   height: 46px;
   background: var(--curve-selected);
-  color: var(--ink);
+  color: var(--curve-text);
   border-radius: 26px;
   padding: 0 22px;
   justify-content: center;
@@ -318,7 +318,7 @@
 }
 :where(.rv) .cinema-controls .toggle-movie:hover {
   background: white;
-  color: var(--ink);
+  color: var(--curve-text);
 }
 :where(.rv) .chapters {
   position: relative;
@@ -340,7 +340,7 @@
 }
 :where(.rv) .chapters option {
   color: var(--ink);
-  background: white;
+  background: var(--surface);
 }
 :where(.rv) .playback,
 :where(.rv) .leave-film {

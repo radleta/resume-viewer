@@ -40,9 +40,10 @@ async function paint(page, selector, property, token) {
   return actual;
 }
 
-export async function checkPalettes(browser, url) {
+export async function checkPalettes(browser, url, colorScheme) {
   const page = await browser.newPage({
     reducedMotion: 'reduce',
+    colorScheme,
     viewport: { width: 1440, height: 900 },
   });
   page.setDefaultTimeout(6500);
@@ -56,7 +57,14 @@ export async function checkPalettes(browser, url) {
   try {
     await page.goto(url);
     await page.locator('.rv[data-palette="graphite"] .demo-poster[data-palette="ink"]').waitFor();
+    assert.equal(
+      await page.locator('meta[name="color-scheme"]').getAttribute('content'),
+      'light dark',
+    );
     const base = await paint(page, '.demo-hero .primary', 'backgroundColor', 'accent');
+    await paint(page, '.demo-hero .primary', 'color', 'on-accent');
+    const paper = await paint(page, '.rv', 'backgroundColor', 'paper');
+    assert.equal(paper, colorScheme === 'dark' ? 'rgb(21, 32, 34)' : 'rgb(252, 252, 250)');
     const poster = await paint(page, '.demo-poster', 'backgroundColor', 'curve-ground');
     const links = page.locator('.demo-hero a');
     assert.deepEqual(await links.evaluateAll((nodes) => nodes.map((a) => a.href)), [
@@ -89,15 +97,39 @@ export async function checkPalettes(browser, url) {
       await page.locator('.rv[data-palette="' + palette + '"] .reader').waitFor();
       const accent = await paint(page, '.bar nav .here', 'color', 'accent');
       assert.equal(accent === base, !ink);
+      const background = await paint(page, '.rv', 'backgroundColor', 'paper');
+      assert.equal(background, ink && colorScheme === 'dark' ? 'rgb(17, 30, 44)' : paper);
+      await paint(page, '.bar .primary', 'color', 'on-accent');
       await paint(page, '.product-logo path', 'fill', 'accent');
       await paint(page, '.mini-chart .baseline', 'stroke', 'curve-guide');
       await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
       await page.emulateMedia({ media: 'print' });
       await paint(page, '.sheet h2', 'color', 'deep');
+      assert.equal(
+        await page.locator('.rv').evaluate((node) => getComputedStyle(node).backgroundColor),
+        'rgb(255, 255, 255)',
+      );
+      assert.equal(
+        await paint(page, '.sheet h1', 'color', 'ink'),
+        ink ? 'rgb(20, 34, 54)' : 'rgb(25, 40, 42)',
+      );
       await page.emulateMedia({ media: 'screen' });
       await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
       await page.locator('.job .row-link').first().click();
       await paint(page, 'dialog[open]', 'color', 'ink');
+      // A change in appearance should leave the resume, the URL and the open dialog intact.
+      const detail = page.url();
+      await page.emulateMedia({ colorScheme: colorScheme === 'dark' ? 'light' : 'dark' });
+      assert.notEqual(
+        await paint(page, 'dialog[open] .modal', 'backgroundColor', 'paper'),
+        background,
+      );
+      await page.emulateMedia({ colorScheme });
+      assert.equal(
+        await paint(page, 'dialog[open] .modal', 'backgroundColor', 'paper'),
+        background,
+      );
+      assert.equal(page.url(), detail);
       await page.keyboard.press('Escape');
       await page.locator('dialog').waitFor({ state: 'detached' });
       const view = async (name) => {
@@ -120,12 +152,26 @@ export async function checkPalettes(browser, url) {
         ink,
       );
       await paint(page, '.plot.full .baseline', 'stroke', 'curve-guide');
+      if (browser.browserType().name() === 'chromium') {
+        await page.emulateMedia({ forcedColors: 'active', colorScheme });
+        await paint(page, '.plot.full .baseline', 'stroke', 'curve-guide');
+        await paint(
+          page,
+          '.plot.full .role-arc:not(.active)[data-open="false"] .arc-target',
+          'stroke',
+          'career-0',
+        );
+        await page.emulateMedia({ forcedColors: 'none', colorScheme });
+      }
       await page.getByRole('button', { name: 'Play timeline' }).click();
       await paint(page, '.cinema[open]', 'backgroundColor', 'curve-ground');
+      await paint(page, '.toggle-movie', 'color', 'curve-text');
       await page.getByRole('button', { name: 'Explore now' }).click();
       await page.locator('.cinema').waitFor({ state: 'detached' });
       await view('Skills');
       await paint(page, '.skills-list .on', 'backgroundColor', 'deep');
+      await paint(page, '.skills-list .on', 'color', 'on-accent');
+      await paint(page, '.skills-list .on span + span', 'color', 'on-selection');
       await paint(page, '.wires svg > circle', 'fill', 'accent');
       await view('Projects');
       await paint(page, '.project-art path', 'fill', 'tint');

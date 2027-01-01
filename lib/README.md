@@ -53,6 +53,8 @@ Use the JSON Resume `startDate` and `endDate` fields to describe when the person
 
 A document can opt into `ink` or `graphite` via `custom.resumeViewer.palette`. The next choices are the host profile's `palette` and then Graphite. Other names are ignored. The palette covers navigation, all six views, diagrams, dialogs and print. The welcome page uses Graphite. Its poster can use `example.palette`, which also supplies the fallback palette for an in-place example. A linked Viewer chooses its own palette. Only the host can provide brand assets and editorial selections. Keep `meta.theme` available for JSON Resume themes.
 
+Both palettes follow the device’s light or dark appearance, including dialogs, diagrams and live changes. Print uses light paper. No appearance field is needed in the resume. The library scopes these styles to `.rv`. For a host page that also supports both appearances, declare `<meta name="color-scheme" content="light dark">` in the initial HTML and style the area outside the Viewer. A custom signature SVG can use `prefers-color-scheme` to choose inks that suit each background.
+
 ```json
 {
   "basics": { "name": "Alex" },

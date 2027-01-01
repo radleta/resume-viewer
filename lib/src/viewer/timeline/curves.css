@@ -48,7 +48,7 @@
   z-index: -1;
 }
 :where(.rv) .plot .project-start:is(.chosen, :hover, :focus-visible)::before {
-  background: var(--deep);
+  background: var(--curve-action);
   border-color: white;
 }
 :where(.rv) .plot .project-end {
@@ -140,7 +140,7 @@
   margin-top: 20px;
 }
 :where(.rv) .project-inspect-actions .primary {
-  color: white;
+  color: var(--on-accent);
 }
 :where(.rv) .project-inspect .text-link {
   color: var(--deep);

@@ -41,7 +41,7 @@ try {
     }),
   ]);
   const url = String(data).match(/http:.*\//)[0];
-  await checkPalettes(browser, url);
+  for (const scheme of ['light', 'dark']) await checkPalettes(browser, url, scheme);
   // A blocked entry still offers a readable example. A transient failure in
   // a later view must be recoverable in the same tab, including in WebKit.
   const interrupted = await browser.newPage({ reducedMotion: 'reduce' });
@@ -63,6 +63,7 @@ try {
       reducedMotion: 'reduce',
       viewport: { width, height: 940 },
       hasTouch: touch,
+      colorScheme: process.env.COLOR_SCHEME || (width === 768 ? 'dark' : 'light'),
       timezoneId: 'America/Los_Angeles',
     });
     page.setDefaultTimeout(6500);

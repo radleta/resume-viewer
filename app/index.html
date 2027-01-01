@@ -2,8 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="color-scheme" content="light only" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      /* Match the first paint while the Viewer and its fonts load. */
+      :root { background: #fcfcfa; color: #19282a; }
+      @media screen and (prefers-color-scheme: dark) {
+        :root { background: #152022; color: #f3faf7; }
+      }
+      @media print {
+        :root { background: white; color-scheme: light only; }
+      }
+    </style>
     <meta name="referrer" content="no-referrer" />
     <title>Resume Viewer</title>
     <meta

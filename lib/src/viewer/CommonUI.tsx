@@ -115,12 +115,12 @@ export function ProductUI() {
         />
         <path
           fill="var(--light)"
-          stroke="white"
+          stroke="var(--cutout)"
           strokeWidth="1.6"
           d="M24.3 15.7C26.2 9.5 32.1 4 38.9 2.2V28c-6.8 1.7-12.3 6-14.6 13.7z"
         />
         <path
-          stroke="white"
+          stroke="var(--cutout)"
           strokeLinecap="round"
           strokeWidth="2"
           d="M9 19.3q5.8.1 9.3 2.7M9 25.5q5.8.1 9.3 2.7"

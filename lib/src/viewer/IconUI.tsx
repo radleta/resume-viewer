@@ -62,7 +62,7 @@ const stamps = {
     <>
       <path fill="var(--tint)" d="M18 12h38l-4 47L7 54z" />
       <path d="M17 12 7 54l36 5m9-5 7-41-40-2" stroke="var(--line-art)" />
-      <path fill="white" stroke="var(--pen)" d="M23 5h42l-3 52H18z" />
+      <path fill="var(--surface)" stroke="var(--pen)" d="M23 5h42l-3 52H18z" />
       <path
         stroke="var(--accent)"
         strokeWidth="2.3"
@@ -70,7 +70,7 @@ const stamps = {
       />
       <path stroke="var(--pen)" d="M40 17h16m-16 4h11M39 29h16m-16 4h12m-14 8h13m-13 4h7" />
       <path fill="var(--mark)" stroke="var(--pen)" d="M45 52l4-10 22-23 5 5-23 24z" />
-      <path stroke="white" d="m52 43 19-20" />
+      <path stroke="var(--cutout)" d="m52 43 19-20" />
     </>
   ),
   arcs: (
@@ -88,14 +88,14 @@ const stamps = {
       <path fill="var(--pen)" stroke="var(--pen)" d="M12 10h60v42H12z" />
       <path fill="var(--soft)" stroke="var(--pen)" d="M12 10h60v8H12z" />
       <path d="M17 14h1m4 0h1m4 0h1" stroke="var(--accent)" strokeWidth="2" />
-      <path stroke="white" strokeWidth="1.8" d="m19 24 5 5-5 4m8 0h10M20 41h15" />
+      <path stroke="var(--cutout)" strokeWidth="1.8" d="m19 24 5 5-5 4m8 0h10M20 41h15" />
       <path stroke="var(--highlight)" strokeWidth="2" d="M62 34a10 10 0 1 1-4-7l4 3m-6 0h6v-6" />
     </>
   ),
   generic: (
     <>
       <path fill="var(--tint)" stroke="var(--line-art)" d="M12 17h23l6 6h29v32H12z" />
-      <path fill="white" stroke="var(--pen)" d="M21 13h42v34H21z" />
+      <path fill="var(--surface)" stroke="var(--pen)" d="M21 13h42v34H21z" />
       <path stroke="var(--line-art)" d="M28 20h18m-18 5h25" />
       <path fill="var(--light)" stroke="var(--deep)" d="M11 31h63l-5 25H15zM18 36h13" />
     </>

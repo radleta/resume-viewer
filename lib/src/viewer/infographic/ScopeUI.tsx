@@ -88,7 +88,7 @@ function RadarUI({
               cy={((-121 * d.months) / max) * Math.cos(angle(d, i))}
               r={chosen === i ? 7 : 4.2}
               fill={chosen === i ? 'var(--deep)' : 'var(--mark)'}
-              stroke="white"
+              stroke="var(--cutout)"
               strokeWidth="1.6"
             />
           ))}
@@ -103,7 +103,7 @@ function RadarUI({
             transform={`translate(${143 * Math.sin(theta)} ${-143 * Math.cos(theta)})`}
           >
             {i === chosen && <circle r={13} fill="var(--deep)" />}
-            <text y="4.5" fill={i === chosen ? 'white' : 'var(--ink2)'} textAnchor="middle">
+            <text y="4.5" fill={i === chosen ? 'var(--on-accent)' : 'var(--ink2)'} textAnchor="middle">
               {i + 1}
             </text>
           </g>

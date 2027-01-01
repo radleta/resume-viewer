@@ -32,7 +32,7 @@ const RaysUI = memo(function RaysUI({ analysis }: { analysis: Analysis }) {
     <svg className="skill-rays" aria-hidden="true" viewBox="-182 -182 364 364" fill="none">
       <defs>
         <radialGradient id={id}>
-          <stop offset=".38" stopColor="white" />
+          <stop offset=".38" stopColor="var(--cutout)" />
           <stop offset=".52" stopColor="var(--tint)" />
           <stop offset=".79" stopColor="var(--wash)" />
           <stop offset="1" stopColor="var(--quiet)" stopOpacity="0" />

@@ -51,7 +51,9 @@
   width: 100%;
   padding: 27px 30px 24px;
   border-radius: 15px;
-  box-shadow: 0 11px 36px color-mix(in srgb, var(--ink) 9%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--curve-edge),
+    0 11px 36px color-mix(in srgb, var(--shadow) 9%, transparent);
   display: block;
 }
 :where(.rv) .demo-poster:hover {
@@ -164,7 +166,7 @@
   padding: 11px 13px;
   border-radius: 6px;
   font-size: 16px;
-  background: white;
+  background: var(--surface);
   min-width: 0;
 }
 :where(.rv) .drawer-content textarea {

@@ -262,15 +262,15 @@
 }
 :where(.rv) .primary {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 :where(.rv) .primary:hover {
   background: var(--deep);
-  color: white;
+  color: var(--on-accent);
 }
 :where(.rv) .secondary {
   border: 1px solid var(--rule);
-  background: white;
+  background: var(--surface);
   color: var(--pen);
 }
 :where(.rv) .secondary:hover {
@@ -332,9 +332,9 @@
   color: var(--muted);
 }
 :where(.rv) .segment > .chosen {
-  background: white;
+  background: var(--surface);
   color: var(--deep);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 13%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow) 13%, transparent);
 }
 :where(.rv) .segment > *:hover {
   color: var(--deep);
@@ -518,7 +518,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: color-mix(in srgb, var(--ink) 37%, transparent);
+  background: color-mix(in srgb, var(--shadow) 37%, transparent);
   z-index: 30;
 }
 :where(.rv) .modal {
@@ -527,7 +527,7 @@
   max-height: 100%;
   display: flex;
   flex-flow: column;
-  box-shadow: -7px 0 54px color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: -7px 0 54px color-mix(in srgb, var(--shadow) 18%, transparent);
   outline: 0;
   overflow-wrap: anywhere;
   animation: rv-slide-in 0.22s var(--ease) both;
@@ -636,10 +636,10 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
-  color: white;
+  color: var(--on-accent);
   border-radius: 8px;
   font-size: 15px;
-  box-shadow: 0 2px 16px color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 2px 16px color-mix(in srgb, var(--shadow) 10%, transparent);
   pointer-events: none;
   text-align: center;
   max-width: 94%;
